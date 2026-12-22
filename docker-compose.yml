@@ -1,0 +1,74 @@
+# Прототип «Создать резюме»: всё в Docker, запуск одной командой
+#
+#     docker compose up
+#
+# Docling и модель стоят в сети без выхода в интернет: резюме с компьютера не уходит.
+# Интернет нужен только сборке и сервису model, который один раз скачивает модель.
+name: resume-prototype
+
+services:
+  app:
+    build: {context: ., target: app}
+    init: true
+    environment:
+      PORT: "${PORT:-8000}"
+      DOCLING_URL: http://docling:5001
+      OLLAMA_URL: http://ollama:11434
+    ports:
+      - "127.0.0.1:${PORT:-8000}:${PORT:-8000}"  # открывается только на этом компьютере
+    tmpfs: [/tmp]  # загруженный файл лежит в памяти и на диск не пишется
+    networks: [default, inside]
+    depends_on:
+      docling: {condition: service_healthy}
+      ollama: {condition: service_healthy}
+
+  docling:
+    attach: false  # чтобы в терминале была видна строка «Готово»; журнал: docker compose logs docling
+    build: {context: ., target: docling}
+    networks: [inside]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5001/ready', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 5m
+      start_interval: 5s
+      retries: 5
+
+  ollama:
+    attach: false
+    image: &ollama ollama/ollama:0.32.5
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+    volumes: [models:/root/.ollama]
+    networks: [inside]
+    depends_on:
+      model: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      start_period: 2m
+      start_interval: 2s
+      retries: 5
+
+  # Скачивает модель (2,5 ГБ) при первом запуске и завершается. Прерванная загрузка продолжится с того же места.
+  model:
+    image: *ollama
+    environment:
+      MODEL: qwen3:4b-instruct-2507-q4_K_M
+    volumes: [models:/root/.ollama]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama serve >/dev/null 2>&1 &
+        until ollama list >/dev/null 2>&1; do sleep 1; done
+        ollama show "$$MODEL" >/dev/null 2>&1 && echo "Модель уже скачана" && exit 0
+        echo "Скачиваю модель $$MODEL, 2,5 ГБ"
+        ollama pull "$$MODEL" >/tmp/pull.log 2>&1 && echo "Модель скачана" && exit 0
+        tail -c 500 /tmp/pull.log; echo "Модель не скачалась. Проверьте интернет и запустите ещё раз."; exit 1
+
+volumes:
+  models:
+
+networks:
+  inside:
+    internal: true

@@ -1,0 +1,18 @@
+# Для разработки: в Docker только Docling, страница запускается через python app.py,
+# а Ollama стоит на самом компьютере.
+#
+#     docker compose -f docker-compose.dev.yml up -d
+#
+# Порт открыт только для этого компьютера.
+services:
+  docling:
+    image: ghcr.io/docling-project/docling-serve-cpu:v1.43.0
+    ports:
+      - "127.0.0.1:5001:5001"
+    environment:
+      DOCLING_SERVE_ENABLE_UI: "true"
+    # Языковые файлы Tesseract: без них сканы на русском, казахском и кыргызском не читаются
+    volumes:
+      - ./tessdata/rus.traineddata:/usr/share/tesseract/tessdata/rus.traineddata:ro
+      - ./tessdata/kaz.traineddata:/usr/share/tesseract/tessdata/kaz.traineddata:ro
+      - ./tessdata/kir.traineddata:/usr/share/tesseract/tessdata/kir.traineddata:ro

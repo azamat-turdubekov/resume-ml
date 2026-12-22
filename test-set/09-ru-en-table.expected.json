@@ -1,0 +1,63 @@
+{
+  "first_name": "Тимур",
+  "last_name": "Ахметов",
+  "birth_date": "1991-04-30",
+  "country": "Казахстан",
+  "city": "Астана",
+  "phone": "+77000000009",
+  "email": "timur.test@example.com",
+  "title": "DevOps Engineer",
+  "about": "DevOps-инженер, автоматизирую сборку и доставку приложений. Работал в международных командах, документацию веду на английском языке.",
+  "skills": [
+    "Kubernetes",
+    "Docker",
+    "Terraform",
+    "GitLab CI",
+    "Prometheus",
+    "Linux"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": null
+    },
+    {
+      "language": "Казахский",
+      "level": "B2"
+    },
+    {
+      "language": "Английский",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [
+    "https://example.com/timur-devops"
+  ],
+  "experience": [
+    {
+      "start": "2021-04",
+      "end": null,
+      "current": true,
+      "company": "Steppe Cloud LLP",
+      "position": "Senior DevOps Engineer",
+      "duties": "Поддерживаю кластеры Kubernetes в двух дата-центрах.\nНастроил мониторинг на Prometheus и Grafana."
+    },
+    {
+      "start": "2017-10",
+      "end": "2021-03",
+      "current": false,
+      "company": "ТОО «Цифровой Мост»",
+      "position": "DevOps Engineer",
+      "duties": "Перевёл сборку проектов на GitLab CI.\nОписал инфраструктуру в Terraform."
+    },
+    {
+      "start": "2013-06",
+      "end": "2017-09",
+      "current": false,
+      "company": "ТОО «Нур Телеком Сервис»",
+      "position": "System Administrator",
+      "duties": "Администрировал серверы Linux."
+    }
+  ],
+  "no_experience": false
+}

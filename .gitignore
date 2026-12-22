@@ -1,0 +1,23 @@
+# Резюме людей не должны попасть в git: любые PDF и Word не попадают в репозиторий,
+# кроме десяти выдуманных в test-set
+*.pdf
+*.doc
+*.docx
+/test-set/*
+!/test-set/0[1-9]-*
+!/test-set/10-ru-no-experience.*
+
+# Результаты и журналы: в них текст резюме
+/results/
+/test-resumes/
+*.log
+log.txt
+/out.md
+
+# Служебное
+/dist/
+/screenshots/
+/main.py
+__pycache__/
+.idea/
+.env

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Создать резюме — прототип</title>
+<style>
+/* Размеры, цвета и шрифт сняты со страницы «Создать резюме» на app.akronta.com */
+@font-face{font-family:"Golos Text";font-weight:400 900;src:url(fonts/golos-text-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02FF,U+1E00-1EFF,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Golos Text";font-weight:400 900;src:url(fonts/golos-text-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:"Golos Text";font-weight:400 900;src:url(fonts/golos-text-cyrillic-ext-wght-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F}
+@font-face{font-family:"Golos Text";font-weight:400 900;src:url(fonts/golos-text-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{--accent:#513bf7;--accent-soft:#eeebfe;--ink:#09090b;--muted:#62626a;--line:#e4e4e7;--field:#85858e;--grey:#f4f4f5;--side:#fafafa;--red:#d1001c;--green:#157f3c;--warn:#fdf0d5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:14px/20px "Golos Text",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+h1,h2,h3,p,ol,dl,dd{margin:0;padding:0}
+svg{flex:none;display:block}
+:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+h1:focus{outline:none}
+
+header{position:fixed;z-index:20;inset:0 0 auto;height:56px;background:#fff;box-shadow:0 1px 2px #0000001f;display:flex;align-items:center;gap:8px;padding:0 20px}
+header .sq{width:40px;height:40px;display:grid;place-items:center;color:var(--muted)}
+.logo{display:flex;align-items:center;gap:8px;font-size:21px;line-height:28px;color:#4f46e5}.logo b{color:#000;font-weight:700}
+.proto{margin-left:12px;padding:3px 10px;border-radius:99px;background:var(--grey);font-size:12px;line-height:16px;color:var(--muted)}
+header .me{margin-left:auto;border-radius:99px;border:1px solid var(--line);background:var(--grey)}
+aside{position:fixed;z-index:10;inset:56px auto 0 0;width:256px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;color:#3f3f46;user-select:none}
+.seg2{margin:12px 8px 8px;padding:3px;border-radius:8px;background:var(--grey);display:grid;grid-template-columns:1fr 1fr;gap:2px;text-align:center;font-weight:500;color:#a1a1aa}
+.seg2 span{line-height:30px;border-radius:6px}.seg2 .on{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0000001a}
+.new{margin:0 8px;height:36px;border-radius:6px;background:var(--accent);color:#fafafa;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px}
+.cap{font-size:12px;line-height:16px;font-weight:600;color:var(--muted);padding:12px 20px 4px}
+.it{position:relative;margin:0 8px 4px;height:36px;padding:0 12px;border-radius:6px;display:flex;align-items:center;gap:12px}
+.it.on{background:var(--grey);font-weight:500}.it.on::before{content:"";position:absolute;left:0;top:6px;width:3px;height:24px;border-radius:0 2px 2px 0;background:var(--accent)}
+aside hr{width:calc(100% - 16px);margin:8px;border:0;border-top:1px solid #e5e7eb}
+.fold{margin-top:auto;border-top:1px solid #e5e7eb;height:45px;padding:0 12px;display:flex;align-items:center;gap:12px}
+main{margin-left:256px;padding:104px 20px 64px}
+.col{max-width:880px;margin:auto}
+
+.btn{height:40px;padding:0 16px;border-radius:12px;font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.thin{padding:0 12px}.btn:hover{background:var(--grey)}
+.btn.out{border:1px solid var(--field);background:#fff;box-shadow:0 1px 2px #0000000d}.btn.out:hover{background:var(--grey)}
+.btn.main{background:var(--accent);color:#fafafa;box-shadow:0 1px 2px #0000001a}.btn.main:hover{background:#6350f8}
+.back{height:32px;padding:0 12px}
+h1{font-size:24px;line-height:32px;font-weight:600;margin:16px 0}
+.steps{list-style:none;display:flex;align-items:center;gap:8px;height:32px;margin-bottom:24px}
+.steps li{display:flex;align-items:center;gap:8px}.steps li+li::before{content:"";width:40px;height:1px;background:var(--line);margin:0 4px 0 0}
+.steps button{display:flex;align-items:center;gap:8px;padding:4px;border-radius:12px;color:var(--muted)}
+.steps i{font-style:normal;width:24px;height:24px;border-radius:99px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;line-height:16px;font-weight:500}
+.steps .done i{background:var(--green);border-color:var(--green);color:#fff}
+.steps [aria-current]{color:var(--ink);font-weight:600}.steps [aria-current] i{background:var(--accent);border-color:var(--accent);color:#fafafa}
+.short{display:none}
+
+#file-box{display:flex;align-items:center;gap:16px;background:var(--accent-soft);border:1px dashed transparent;border-radius:12px;padding:12px 16px 12px 20px;margin-bottom:16px}
+#file-box>svg{color:var(--accent)}#file-box.idle,#file-box.over{border-color:var(--accent)}#file-box.over{background:#e0dbfd}
+#file-box.ok{background:#e9f5ed}#file-box.ok>svg{color:var(--green)}#file-box.bad{background:#fdecee}#file-box.bad>svg{color:var(--red)}
+#file-box div{flex:1;min-width:0}#file-box b{display:block;font-weight:600}#stText{display:block;font-size:12px;line-height:16px;color:var(--muted);overflow-wrap:anywhere}
+.bar{height:4px;border-radius:2px;background:#d3ccfd;overflow:hidden;margin-top:8px;max-width:260px}
+.bar i{display:block;height:100%;width:35%;background:var(--accent);animation:run 1.6s ease-in-out infinite}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%;opacity:.5}}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.stack{display:grid;gap:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 12px}.wide{grid-column:1/-1}
+.who{display:grid;grid-template-columns:1fr 184px;gap:24px}
+.photo{position:relative;width:184px;height:184px;border-radius:99px;overflow:hidden;background:#cbcbcb}.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.sub{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:16px}
+h2,h3{font-size:16px;line-height:24px;font-weight:600}
+.lab{display:flex;align-items:center;gap:8px;min-height:20px;margin-bottom:8px;font-weight:600}.lab em,.tiny em{font-style:normal;color:var(--red);margin-left:1px}
+.tag{font-size:12px;line-height:16px;font-weight:500;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:0 8px}
+.in{width:100%;height:40px;padding:8px 12px;border:1px solid var(--field);border-radius:12px;background:#fff;text-overflow:ellipsis}
+textarea.in{display:block;height:160px;resize:vertical}
+.in::placeholder{color:var(--muted);opacity:1}.in:focus{outline:2px solid var(--ink);outline-offset:0;border-color:transparent}.in:disabled{opacity:.5}
+.err>.lab{color:var(--red)}.msg{color:var(--red);font-weight:500;margin-top:8px}.msg:empty{display:none}
+.hint{font-size:12px;line-height:16px;color:var(--muted);margin-top:8px}.count{font-size:12px;line-height:16px;color:var(--muted);text-align:right;margin-top:8px}
+.note{background:var(--grey);border-radius:12px;padding:12px 16px;display:flex;gap:12px}.note.warn{background:var(--warn)}.note.warn svg{color:#92400e}.note.info{background:var(--accent-soft)}
+.combo{position:relative}.combo .in{padding-right:28px}.combo.has .in{padding-right:48px}
+.combo .ic{position:absolute;top:0;right:8px;height:100%;display:grid;place-items:center;width:16px}.combo .cl{right:26px}
+.pop{position:absolute;z-index:30;left:0;top:calc(100% + 4px);min-width:100%;max-height:292px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 12px #0000001f;padding:4px}
+.pop [role=option]{padding:6px 32px 6px 8px;border-radius:8px;position:relative;cursor:pointer;min-height:32px}.pop .act{background:var(--grey)}.pop [role=option] svg{position:absolute;right:8px;top:8px}
+.pop .no{padding:6px 8px;text-align:center}
+.date{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:8px 16px;box-shadow:0 1px 2px #0000000d}.date.none{color:var(--muted)}
+.cal{left:50%;transform:translateX(-50%);min-width:0;width:278px;max-height:none;overflow:visible;padding:12px}
+.cal .two{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-bottom:12px}.cal .pop{max-height:200px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.days span{color:var(--muted);line-height:28px;font-size:13px}.days button{height:36px;border-radius:8px}.days button:hover{background:var(--grey)}.days .off{color:#a1a1aa}.days .sel{background:var(--accent);color:#fafafa}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;background:var(--grey);border:1px solid transparent;border-radius:99px;padding:4px 10px;overflow-wrap:anywhere}.chip.alien{background:#fff;border:1px dashed var(--field);color:var(--muted)}
+.rows{display:grid;gap:8px;margin-bottom:8px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row.del{grid-template-columns:1fr 1fr 36px;column-gap:12px}.row.one{grid-template-columns:1fr}.row.one.del{grid-template-columns:1fr 36px;column-gap:8px}
+.tiny{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--muted);margin:2px 0 8px}
+.sqb{width:36px;height:36px;border-radius:6px;display:grid;place-items:center}.sqb:hover{background:var(--grey)}.sqb.red{color:var(--red);width:40px;height:40px;border-radius:12px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer}.check input{appearance:none;width:20px;height:20px;margin:0;border:1px solid var(--accent);border-radius:4px;flex:none;cursor:pointer}
+.check input:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat}
+.job{border-radius:24px;box-shadow:0 1px 2px #0000001a;padding:24px 24px 16px;margin-bottom:12px}
+.job .org{display:flex;gap:16px;align-items:center}.job .org>span{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--grey);display:grid;place-items:center}
+.job .org b{display:block;font-size:16px;line-height:24px;font-weight:500}.job .when{font-weight:500;margin:16px 0 8px}.job .do{color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}.job .act2{display:flex;justify-content:flex-end;gap:4px;margin-top:8px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{display:flex;gap:12px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;min-height:64px}.opt[aria-checked=true]{background:var(--accent-soft);border-color:var(--accent)}
+.opt>i{width:16px;height:16px;margin-top:2px;border:1px solid var(--accent);border-radius:99px;flex:none;display:grid;place-items:center}.opt[aria-checked=true]>i::after{content:"";width:8px;height:8px;border-radius:99px;background:var(--accent)}
+.opt b{display:block;font-weight:600}.opt span span{font-size:12px;line-height:16px;color:var(--muted);display:block;margin-top:2px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:var(--grey)}.seg button{height:32px;border-radius:8px;font-weight:600;color:var(--muted);padding:0 8px}.seg [aria-checked=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0000001a}
+.nav{display:flex;align-items:center;gap:12px;margin-top:8px}.nav .r{margin-left:auto;display:flex;gap:12px}.saved{display:flex;justify-content:flex-end;align-items:center;gap:6px;height:24px;margin-top:24px;font-size:12px;line-height:16px;color:var(--muted)}
+.sum{display:grid;gap:16px}.sum .card>.line{height:40px;margin-bottom:20px}
+.ava{display:flex;gap:12px;align-items:center;margin-bottom:20px}.ava i{width:40px;height:40px;border-radius:99px;background:#ae5609 center/cover;color:#fff;font-style:normal;font-weight:600;display:grid;place-items:center}.ava b{display:block;font-size:16px;line-height:16px;font-weight:600}.ava span{font-size:12px;line-height:16px;color:var(--muted)}
+dl{display:grid;grid-template-columns:180px 1fr;gap:12px 16px}dt{color:var(--muted)}dd{white-space:pre-line;overflow-wrap:anywhere;min-width:0}dd.none{color:var(--red)}dd .chips{margin:0}dd .chip{padding:2px 10px}
+dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(512px,calc(100vw - 24px));color:var(--ink);overflow:visible;box-shadow:0 10px 30px #0000002e}dialog::backdrop{background:#000c}
+dialog h2{font-size:18px;line-height:28px;margin-bottom:16px}dialog .box{border:1px solid var(--line);border-radius:24px;padding:24px;display:grid;gap:16px}
+.jr{display:grid;grid-template-columns:100px 1fr;align-items:start}.jr.big{grid-template-columns:123px 1fr}.jr>.jl{font-weight:500;line-height:14px}.jl em{font-style:normal;color:var(--red)}.jr textarea.in{height:80px}.jr .msg{margin-top:0}.jr .two{display:grid;grid-template-columns:182fr 112fr;gap:16px}.jr .check{font-size:16px;margin-bottom:4px}
+dialog .nav{justify-content:flex-end;margin:0;gap:16px}
+@media (max-width:900px){aside{display:none}main{margin-left:0;padding:80px 16px 48px}}
+@media (max-width:760px){.steps{display:none}.short{display:flex;justify-content:space-between;margin-bottom:16px;color:var(--muted)}.short b{color:var(--ink);font-weight:600}.who{grid-template-columns:1fr}.photo{order:-1;width:120px;height:120px;margin:auto}.grid,.cards{grid-template-columns:1fr}.logo{font-size:18px;white-space:nowrap}.proto{margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header .sq{flex:none}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}#file-box{flex-wrap:wrap}#file-box div{flex-basis:60%}.nav .r{flex-wrap:wrap;justify-content:flex-end}.seg button{font-size:13px;padding:0 4px}.job{padding:16px}dialog{padding:16px}dialog .box{padding:16px}.jr,.jr.big{grid-template-columns:1fr;gap:6px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="sq" data-i="grip" data-s="24"></span>
+  <span class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef2ff"/><stop offset=".5" stop-color="#4f46e5"/></linearGradient><linearGradient id="g2" x1="1" y1="1" x2="0" y2="0"><stop stop-color="#eef2ff"/><stop offset=".5" stop-color="#4f46e5"/></linearGradient></defs><circle cx="12.25" cy="14" r="10.5" fill="none" stroke="url(#g1)" stroke-width="3.5"/><circle cx="15.75" cy="14" r="10.5" fill="none" stroke="url(#g2)" stroke-width="3.5"/></svg><span><b>BMS</b> Exchange</span></span>
+  <span class="proto">Прототип, работает на этом компьютере</span>
+  <span class="sq me" data-i="user" data-s="20"></span>
+</header>
+<aside aria-hidden="true">
+  <div class="seg2"><span class="on">Ищу работу</span><span>Нанимаю</span></div>
+  <div class="new"><span data-i="plus"></span>Создать резюме</div>
+  <div class="cap">Специалист</div>
+  <div class="it"><span data-i="search" data-s="20"></span>Найти работу</div>
+  <div class="it"><span data-i="send" data-s="20"></span>Мои отклики</div>
+  <div class="it on"><span data-i="fileuser" data-s="20"></span>Мои резюме</div>
+  <div class="it"><span data-i="bookmark" data-s="20"></span>Сохранённые</div>
+  <div class="cap" style="padding-top:4px">Общее</div>
+  <div class="it"><span data-i="bell" data-s="20"></span>Уведомления</div>
+  <hr>
+  <div class="it"><span data-i="chat" data-s="20"></span>Messenger</div>
+  <div class="fold"><span data-i="panel" data-s="20"></span>Свернуть</div>
+</aside>
+<main><div class="col">
+  <button class="btn back" id="again" type="button"><span data-i="left"></span>Мои резюме</button>
+  <h1 id="title" tabindex="-1">Создать резюме</h1>
+  <nav aria-label="Шаги"><ol class="steps" id="steps"></ol><div class="short"><b id="shortName"></b><span id="shortNo"></span></div></nav>
+  <div id="file-box" class="idle"><span data-i="upload" data-s="24"></span>
+    <div role="status"><b id="stTitle"></b><span id="stText"></span><p class="bar" id="bar" hidden><i></i></p></div>
+    <button class="btn out" id="stBtn" type="button"></button><input type="file" id="file" accept=".pdf,.docx" hidden></div>
+  <div id="body"></div>
+  <p class="saved" id="saved"></p>
+  <div class="nav" id="nav"></div>
+</div></main>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<script src="lists.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const h = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props))
+    if (v === undefined || v === null || v === false) continue;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k in e && k !== "list") e[k] = v; else e.setAttribute(k, v);
+  e.append(...kids.flat(Infinity).filter(x => x !== null && x !== undefined && x !== false));
+  return e;
+};
+const ICONS = { // Lucide, как на сайте
+  grip: '<circle cx="12" cy="5" r="1"/><circle cx="19" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="19" cy="19" r="1"/><circle cx="5" cy="19" r="1"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  fileuser: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M16 22a4 4 0 0 0-8 0"/><circle cx="12" cy="15" r="3"/>',
+  bookmark: '<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  chat: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+  panel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>', left: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  next: '<path d="m9 18 6-6-6-6"/>', prev: '<path d="m15 18-6-6 6-6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+  date: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  trash: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  clear: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  org: '<path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>', warn: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  upload: '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+};
+const icon = (name, size = 16) => {
+  const t = document.createElement("template");
+  t.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  return t.content.firstChild;
+};
+for (const e of document.querySelectorAll("[data-i]")) { const i = icon(e.dataset.i, e.dataset.s || 16); if (e.className) e.append(i); else e.replaceWith(i); }
+
+const STEPS = ["О себе", "Резюме", "Опыт работы", "Условия", "Проверка"];
+const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const THIS_YEAR = new Date().getFullYear(), YEARS = Array.from({length: 100}, (_, k) => String(THIS_YEAR - k));
+const PAY = [["hourly", "Почасовая", "Ставка за час работы"], ["fixed", "Фиксированная", "Сумма за проект"]];
+const FORMAT = [["office", "Офисный"], ["remote", "Удаленный"], ["hybrid", "Гибридный"]];
+const GRADE = [["entry_level", "Начальный"], ["intermediate", "Средний"], ["expert", "Эксперт"]];
+const EMPLOYMENT = [["hourly", "Гибкий график"], ["part_time", "Частичная"], ["full_time", "Полная"]];
+const VISIBLE = [["internet", "Все", "Видимо для всех онлайн"], ["platform", "Все пользователи AKRONTA", "Видимо для всех авторизованных пользователей AKRONTA"],
+  ["team", "Только члены команды", "Видимо только для членов вашей команды."], ["me", "Только я", "Видимо только для вас. Вы можете изменить это позже."]];
+const NEED = "Поле обязательно для заполнения";
+const name = (list, key) => list.find(x => x[0] === key)[1];
+const levelName = v => AKRONTA.levels.find(l => l.startsWith(v)) || "";
+
+// значения по умолчанию на шаге «Условия» такие же, как на сайте
+const empty = () => ({first_name: "", last_name: "", birth_date: "", country: "", city: "", phone: "", email: "", title: "", about: "", skills: [], languages: [{language: "", level: null}],
+  portfolio_links: [""], experience: [], no_experience: false, pay: "fixed", rate: "0", currency: "", format: "office", grade: "entry_level", employment: "full_time", visible: "platform"});
+let S = empty(), touched = new Set(), auto = new Set(), stale = new Set(), hints = {}, photo = "", step = 0, errors = {}, job = null, timer = null, parsed = false;
+
+/* ---------- сверка со списками AKRONTA ---------- */
+const plain = s => (s || "").toLowerCase().replace(/ё/g, "е").trim();
+const tight = s => plain(s).replace(/[^\p{L}\p{N}+#]/gu, "");
+function known(kind, value) {
+  let v = plain(value); if (!v) return "";
+  if (kind === "languages") v = v.replace(/\s+(язык|тілі|тили|language)$/, "");
+  return AKRONTA[kind].find(x => plain(x) === v) || ALIASES[kind][v] || (kind === "skills" && AKRONTA.skills.find(x => tight(x) === tight(v))) || "";
+}
+function fromFile(key, v) {
+  if (key === "country") { const c = known("countries", v); if (v && !c) hints.country = `В резюме: ${v}. В списке AKRONTA такой страны нет.`; else delete hints.country; return c; }
+  if (key === "skills") return [...new Set(v.map(s => known("skills", s) || s))];
+  if (key === "languages") return v.length ? v.map(l => { const n = known("languages", l.language); return {language: n, level: l.level || null, was: n ? "" : l.language, source: l.source}; }) : empty().languages;
+  if (key === "portfolio_links" && !v.length) return [""];
+  return v;
+}
+
+/* ---------- части формы ---------- */
+const tag = key => auto.has(key) && !touched.has(key) ? h("span", {className: "tag"}, "из файла") : null;
+const star = on => on ? h("em", {}, "*") : null;
+function wrap(key, label, control, {id, wide, required = true, extra} = {}) {
+  return h("div", {className: (wide ? "wide " : "") + (errors[key] ? "err" : ""), id: "w-" + key, role: id ? null : "group", "aria-label": id ? null : label},
+    h(id ? "label" : "div", {className: "lab", htmlFor: id}, h("span", {}, label, star(required)), tag(key)), control,
+    h("p", {className: "msg", id: `m-${key}`}, errors[key] === true ? "" : errors[key] || ""), hints[key] && !errors[key] ? h("p", {className: "hint"}, hints[key]) : null, extra);
+}
+function touch(key) {
+  touched.add(key); stale.delete(key); delete hints[key]; delete errors[key];
+  const w = $("w-" + key); if (!w) return;
+  w.querySelector(".tag")?.remove(); w.classList.remove("err");
+  w.querySelectorAll(".hint").forEach(x => x.remove()); w.querySelectorAll(".msg").forEach(x => { x.textContent = ""; });
+}
+const set = (key, value) => { S[key] = value; touch(key); redraw(key); };
+function text(key, label, {placeholder, max, area, type = "text", wide, mode} = {}) {
+  const id = "f-" + key, count = max ? h("p", {className: "count"}, `${S[key].length} / ${max}`) : null;
+  const e = h(area ? "textarea" : "input", {id, className: "in", value: S[key], placeholder, maxLength: max, inputMode: mode, autocomplete: "off", "aria-describedby": "m-" + key,
+    oninput() { S[key] = e.value; touch(key); if (count) count.textContent = `${e.value.length} / ${max}`; }});
+  if (!area) e.type = type;
+  return wrap(key, label, e, {id, wide, extra: count});
+}
+let serial = 0;
+/* Поле с выпадающим списком: печатаешь — список сужается. free разрешает своё значение. */
+function combo({id, label, value = "", options, pick, placeholder, free, clearable = true, disabled, short}) {
+  const list = "l" + ++serial; let act = -1, shown = [];
+  const input = h("input", {id, className: "in", value, placeholder, disabled, autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": list, "aria-label": label,
+    onclick: () => { if (pop.hidden) { input.select(); open(""); } }, oninput: () => open(input.value), onkeydown: key, onblur: close});
+  const pop = h("div", {className: "pop", id: list, role: "listbox", hidden: true, onmousedown: e => e.preventDefault()});
+  const box = h("div", {className: "combo"}, input, clearable && !disabled ? h("button", {className: "ic cl", type: "button", tabIndex: -1, "aria-label": "Очистить", onclick: () => choose("")}, icon("clear")) : null,
+    h("span", {className: "ic", style: "pointer-events:none"}, icon("down")), pop);
+  const mark = () => { const has = !!(clearable && value); box.classList.toggle("has", has); const c = box.querySelector(".cl"); if (c) c.hidden = !has; };
+  mark();
+  function open(q) {
+    const all = typeof options === "function" ? options() : options, f = plain(q); shown = f ? all.filter(o => plain(o).includes(f)) : all;
+    if (free && !shown.length) return hide();
+    act = f ? (shown.length ? 0 : -1) : Math.max(shown.indexOf(value), -1);
+    pop.replaceChildren(...(shown.length ? shown.map((o, i) => h("div", {role: "option", id: `${list}-${i}`, "aria-selected": String(o === value), onclick: () => choose(o)}, o, o === value ? icon("check") : null)) : [h("div", {className: "no"}, "Нет доступных данных")]));
+    pop.hidden = false; input.setAttribute("aria-expanded", "true"); light();
+  }
+  function light() { [...pop.children].forEach((e, i) => e.classList.toggle("act", i === act && shown.length > 0)); const e = shown.length ? pop.children[act] : null; if (e) { pop.scrollTop = Math.max(0, e.offsetTop - pop.clientHeight / 2); input.setAttribute("aria-activedescendant", e.id); } else input.removeAttribute("aria-activedescendant"); }
+  function hide() { pop.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); }
+  function choose(v) { hide(); value = v; input.value = short && v ? short(v) : v; mark(); pick(v); }
+  function close() {
+    if (!box.isConnected) return;
+    const t = input.value.trim(); hide(); if (t === value || (short && value && t === short(value))) return;
+    if (!t && clearable) return choose("");
+    const all = typeof options === "function" ? options() : options, same = all.find(o => plain(o) === plain(t));
+    if (same || free) choose(same || t); else input.value = value;
+  }
+  function key(e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (pop.hidden) return open(""); act = Math.min(shown.length - 1, Math.max(0, act + (e.key === "ArrowDown" ? 1 : -1))); light(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (!pop.hidden && shown[act]) choose(shown[act]); else close(); }
+    else if (e.key === "Escape" && !pop.hidden) { e.preventDefault(); e.stopPropagation(); input.value = value; hide(); }
+  }
+  return box;
+}
+function birthDate() {
+  const id = "f-birth_date", v = S.birth_date, shown = v ? `${MONTHS[+v.slice(5, 7) - 1]} ${+v.slice(8)}, ${v.slice(0, 4)}` : "День рождения";
+  const at = v ? new Date(v + "T00:00") : new Date(); let y = at.getFullYear(), m = at.getMonth(), d = at.getDate(), chosen = !!v;
+  const iso = (a, b, c) => `${a}-${String(b + 1).padStart(2, "0")}-${String(c).padStart(2, "0")}`;
+  const cal = h("div", {className: "pop cal", hidden: true, role: "dialog", "aria-label": "Дата рождения"});
+  const btn = h("button", {id, type: "button", className: "in date" + (v ? "" : " none"), "aria-describedby": "m-birth_date", "aria-expanded": "false", onclick: () => { cal.hidden = !cal.hidden; btn.setAttribute("aria-expanded", String(!cal.hidden)); if (!cal.hidden) paint(); }}, h("span", {}, shown), icon("date"));
+  const save = () => { S.birth_date = iso(y, m, d); chosen = true; touch("birth_date"); btn.classList.remove("none"); btn.firstChild.textContent = `${MONTHS[m]} ${d}, ${y}`; paint(); };
+  function paint() {
+    const move = () => { d = Math.min(d, new Date(y, m + 1, 0).getDate()); save(); };
+    const first = new Date(y, m, 1), shift = (first.getDay() + 6) % 7, size = Math.ceil((shift + new Date(y, m + 1, 0).getDate()) / 7) * 7;
+    cal.replaceChildren(h("div", {className: "two"}, combo({label: "Месяц", value: MONTHS[m], options: MONTHS, clearable: false, pick: x => { m = MONTHS.indexOf(x); move(); }}), combo({label: "Год", value: String(y), options: YEARS, clearable: false, pick: x => { y = +x; move(); }})),
+      h("div", {className: "days"}, ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map(x => h("span", {}, x)), Array.from({length: size}, (_, i) => { const t = new Date(y, m, i - shift + 1), off = t.getMonth() !== m, sel = chosen && !off && t.getDate() === d;
+        return h("button", {type: "button", className: off ? "off" : sel ? "sel" : "", "aria-pressed": String(sel), "aria-label": t.toLocaleDateString("ru"), onclick: () => { y = t.getFullYear(); m = t.getMonth(); d = t.getDate(); save(); cal.hidden = true; btn.focus(); }}, t.getDate()); })));
+  }
+  const box = h("div", {className: "combo", onkeydown: e => { if (e.key === "Escape" && !cal.hidden) { cal.hidden = true; btn.focus(); } }}, btn, cal);
+  btn.style.paddingRight = "16px";
+  return wrap("birth_date", "Дата рождения", box, {id});
+}
+addEventListener("mousedown", e => { for (const c of document.querySelectorAll(".cal:not([hidden])")) if (!c.parentNode.contains(e.target)) c.hidden = true; });
+const choice = (key, label, options, kind, wide = true) => wrap(key, label, h("div", {className: kind, role: "radiogroup", "aria-label": label, onkeydown: e => {
+    const n = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (!n) return; e.preventDefault();
+    const i = options.findIndex(o => o[0] === S[key]); set(key, options[(i + n + options.length) % options.length][0]); $("w-" + key).querySelector("[aria-checked=true]").focus(); }},
+  options.map(([v, t, sub]) => h("button", {type: "button", role: "radio", className: kind === "cards" ? "opt" : "", "aria-checked": String(S[key] === v), tabIndex: S[key] === v ? 0 : -1, onclick: () => set(key, v)}, kind === "cards" ? [h("i"), h("span", {}, h("b", {}, t), h("span", {}, sub))] : t))), {wide});
+const note = (kind, i, t) => h("p", {className: "note " + kind}, icon(i, 16), h("span", {}, t));
+const addBtn = (t, fn) => h("button", {className: "btn thin", type: "button", onclick: fn}, icon("plus"), t);
+const trash = (label, fn) => h("button", {className: "sqb", type: "button", "aria-label": label, onclick: fn}, icon("trash"));
+
+const W = {
+  first_name: () => text("first_name", "Имя"), last_name: () => text("last_name", "Фамилия"), birth_date: birthDate,
+  country: () => wrap("country", "Страна", combo({id: "f-country", value: S.country, options: AKRONTA.countries, pick: v => { S.country = v; touch("country"); }}), {id: "f-country"}),
+  city: () => wrap("city", "Город", combo({id: "f-city", value: S.city, options: () => AKRONTA.cities[S.country] || [], free: true, pick: v => { S.city = v; touch("city"); }}), {id: "f-city"}),
+  phone: () => text("phone", "Телефон", {placeholder: "Номер телефона", type: "tel"}), email: () => text("email", "Электронная почта", {placeholder: "Электронная почта", type: "email"}),
+  title: () => text("title", "Должность", {max: 64, wide: true}), about: () => text("about", "О себе", {max: 3500, area: true, wide: true}),
+  skills() {
+    const alien = S.skills.filter(s => !AKRONTA.skills.includes(s));
+    return wrap("skills", "Навыки", combo({id: "f-skills", options: () => AKRONTA.skills.filter(s => !S.skills.includes(s)), placeholder: "Добавить навык", clearable: false, pick: v => { set("skills", [...S.skills, v]); $("f-skills").focus(); }}), {id: "f-skills", extra: [
+      h("div", {className: "chips"}, S.skills.map(s => h("span", {className: "chip" + (alien.includes(s) ? " alien" : ""), title: alien.includes(s) ? "Нет в списке навыков AKRONTA" : null}, s, h("button", {type: "button", "aria-label": "Убрать " + s, onclick: () => set("skills", S.skills.filter(x => x !== s))}, icon("x", 14))))),
+      alien.length ? h("p", {className: "hint"}, "Пунктиром отмечены навыки из файла, которых нет в списке AKRONTA. На сайте их сейчас выбрать нельзя.") : null]});
+  },
+  languages() {
+    const many = S.languages.length > 1, edit = () => { touched.add("languages"); $("w-languages")?.querySelector(".tag")?.remove(); };
+    return wrap("languages", "Языки", [h("div", {className: "rows"}, S.languages.map((l, i) => { const bad = errors.languages && (!l.language || !l.level);
+      return h("div", {className: "row" + (many ? " del" : "")},
+        h("div", {}, h("span", {className: "tiny"}, "Язык", star(true)), combo({label: "Язык", value: l.language, options: AKRONTA.languages, pick: v => { l.language = v; edit(); }}), bad && !l.language ? h("p", {className: "msg"}, NEED) : null, l.was && !l.language ? h("p", {className: "hint"}, `В резюме: ${l.was}`) : null),
+        h("div", {}, h("span", {className: "tiny"}, "Уровень", star(true)), combo({label: "Уровень", value: levelName(l.level || "—"), options: AKRONTA.levels, pick: v => { l.level = v.slice(0, 2) || null; edit(); }}), bad && !l.level ? h("p", {className: "msg"}, NEED) : null, !l.level && l.source ? h("p", {className: "hint"}, `В резюме: ${l.source}`) : null),
+        many ? trash("Убрать язык", () => set("languages", S.languages.filter((_, n) => n !== i))) : null); })),
+      addBtn("Добавить язык", () => set("languages", [...S.languages, {language: "", level: null}]))], {required: false, wide: true});
+  },
+  portfolio_links() {
+    const many = S.portfolio_links.length > 1;
+    return wrap("portfolio_links", "Ссылка на портфолио", [h("div", {className: "rows"}, S.portfolio_links.map((v, i) => h("div", {className: "row one" + (many ? " del" : "")},
+      h("input", {className: "in", type: "url", value: v, "aria-label": "Ссылка на портфолио", oninput: e => { S.portfolio_links[i] = e.target.value; touch("portfolio_links"); }}), many ? trash("Убрать ссылку", () => set("portfolio_links", S.portfolio_links.filter((_, n) => n !== i))) : null))),
+      addBtn("Добавить поле", () => set("portfolio_links", [...S.portfolio_links, ""]))], {required: false, wide: true});
+  },
+  experience() {
+    const total = S.no_experience ? 0 : totalMonths();
+    return h("div", {id: "w-experience", className: errors.experience ? "err" : ""}, h("div", {className: "line", style: "margin-bottom:20px"}, h("h2", {}, "Опыт работы", total ? " · " + span(total) : "", " ", tag("experience")),
+        h("label", {className: "check"}, h("input", {type: "checkbox", checked: S.no_experience, onchange: e => { S.no_experience = e.target.checked; touched.add("no_experience"); set("experience", S.experience); }}), "Нет опыта работы")),
+      S.no_experience ? null : [S.experience.map((x, i) => h("div", {className: "job"}, h("div", {className: "org"}, h("span", {}, icon("org", 24)), h("div", {}, h("b", {}, x.company || "Организация не указана"), h("div", {}, x.position || "Должность не указана"))),
+        h("div", {className: "when"}, period(x)), h("div", {className: "do"}, x.duties || ""),
+        h("div", {className: "act2"}, h("button", {className: "sqb", style: "width:40px;height:40px", type: "button", "aria-label": "Изменить место работы", onclick: () => editJob(i)}, icon("pencil")), h("button", {className: "sqb red", type: "button", "aria-label": "Удалить место работы", onclick: () => set("experience", S.experience.filter((_, n) => n !== i))}, icon("trash"))))),
+        h("button", {className: "btn out", style: "margin:12px 0 24px", type: "button", onclick: () => editJob(-1)}, icon("plus"), "Добавить")],
+      h("p", {className: "msg", style: "margin:0 0 12px"}, errors.experience || ""), h("p", {className: "hint", style: "margin:0"}, "Общий стаж считается по датам. Без опыта работы отметьте «Нет опыта работы»."));
+  },
+  pay: () => choice("pay", "Как получать оплату", PAY, "cards"), rate: () => text("rate", "Ставка", {mode: "decimal"}),
+  currency: () => wrap("currency", "Валюта", combo({id: "f-currency", value: S.currency, options: AKRONTA.currencies, pick: v => { S.currency = v; touch("currency"); }}), {id: "f-currency"}),
+  format: () => choice("format", "Формат работы", FORMAT, "seg", false), grade: () => choice("grade", "Уровень", GRADE, "seg", false), employment: () => choice("employment", "Занятость", EMPLOYMENT, "seg"),
+  visible() { const w = choice("visible", "Кто видит резюме", VISIBLE, "cards"); if (S.visible === "me") { const n = note("warn", "warn", "С видимостью «Только я» работодатели не найдут резюме в каталоге «Найти специалиста»."); n.style.marginTop = "8px"; w.append(n); } return w; },
+};
+function redraw(key) { $("w-" + key)?.replaceWith(W[key]()); }
+
+/* ---------- опыт работы ---------- */
+const my = v => v ? `${MONTHS[+v.slice(5) - 1].toLowerCase()} ${v.slice(0, 4)}` : "дата не указана";
+const period = x => `${my(x.start)} – ${x.current ? "До сих пор" : my(x.end)}`;
+const num = v => +v.slice(0, 4) * 12 + +v.slice(5) - 1;
+function totalMonths() {
+  const months = new Set(), now = THIS_YEAR * 12 + new Date().getMonth();
+  for (const x of S.experience) if (x.start && (x.current || x.end)) for (let m = num(x.start); m <= (x.current ? now : num(x.end)); m++) months.add(m);
+  return months.size;
+}
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c;
+const span = n => { const y = Math.floor(n / 12), m = n % 12; return [y && `${y} ${plural(y, "год", "года", "лет")}`, m && `${m} ${plural(m, "месяц", "месяца", "месяцев")}`].filter(Boolean).join(" "); };
+function editJob(i) {
+  const x = {start: "", end: "", current: false, company: "", position: "", duties: "", ...(S.experience[i] || {})}, bad = {};
+  const parts = v => v ? [MONTHS[+v.slice(5) - 1], v.slice(0, 4)] : ["", ""], from = parts(x.start), to = parts(x.end);
+  const get = ([m, y]) => m && y ? `${y}-${String(MONTHS.indexOf(m) + 1).padStart(2, "0")}` : null;
+  const when = (p, label, disabled) => h("div", {className: "two"}, combo({label: label + ", месяц", value: disabled ? "" : p[0], options: MONTHS, clearable: false, disabled, pick: v => { p[0] = v; }}), combo({label: label + ", год", value: disabled ? "" : p[1], options: YEARS, disabled, pick: v => { p[1] = v; }}));
+  const row = (label, key, control, {big, need = true, id} = {}) => h("div", {className: "jr" + (big ? " big" : "")}, h(id ? "label" : "div", {className: "jl", htmlFor: id}, label, star(need)), h("div", {}, control, h("p", {className: "msg"}, bad[key] || "")));
+  const plainField = (label, key, area) => row(label, key, h(area ? "textarea" : "input", {className: "in", id: "j-" + key, value: x[key] || "", oninput: e => { x[key] = e.target.value; }}), {big: true, id: "j-" + key});
+  const save = () => {
+    const v = {...x, start: get(from), end: x.current ? null : get(to)}; for (const k in bad) delete bad[k];
+    for (const k of ["company", "position", "duties"]) { v[k] = (x[k] || "").trim(); if (!v[k]) bad[k] = NEED; }
+    if (!v.start) bad.start = NEED; if (!v.current && !v.end) bad.end = NEED; else if (v.end && v.start && v.end < v.start) bad.end = "Окончание раньше начала";
+    if (Object.keys(bad).length) return paint();
+    const list = [...S.experience]; if (i < 0) list.unshift(v); else list[i] = v;
+    $("dlg").close(); set("experience", list);
+  };
+  function paint() {
+    $("dlg").replaceChildren(h("h2", {id: "dlgTitle"}, "Редактировать место работы"), h("div", {className: "box"}, row("Начало работы", "start", when(from, "Начало")),
+      row("Окончание работы", "end", [h("label", {className: "check"}, h("input", {type: "checkbox", checked: x.current, onchange: e => { x.current = e.target.checked; paint(); }}), "До сих пор"), when(to, "Окончание", x.current)], {need: !x.current}),
+      plainField("Название организации", "company"), plainField("Должность", "position"), plainField("Обязанности", "duties", true),
+      h("div", {className: "nav"}, h("button", {className: "btn out", type: "button", onclick: () => $("dlg").close()}, "Отмена"), h("button", {className: "btn main", type: "button", onclick: save}, "Сохранить"))));
+  }
+  paint(); $("dlg").showModal();
+}
+
+/* ---------- шаги ---------- */
+const card = (...kids) => h("section", {className: "card stack"}, kids);
+const BODY = [
+  () => card(h("div", {className: "who"}, h("div", {className: "stack"}, h("div", {className: "grid"}, W.first_name(), W.last_name()), W.birth_date(), h("div", {className: "grid"}, W.country(), W.city())), photoBox()),
+    h("div", {className: "sub"}, h("h3", {}, "Контакты"), h("div", {className: "grid"}, W.phone(), W.email()), note("", "lock", "Телефон, почту и ссылки на портфолио видят только вошедшие пользователи AKRONTA. Гостям они скрыты."))),
+  () => card(W.title(), W.about(), W.skills(), W.languages(), W.portfolio_links()),
+  () => h("section", {className: "card"}, W.experience()),
+  () => card(parsed ? note("", "info", "В файле резюме этого обычно нет. Сейчас стоят значения AKRONTA по умолчанию, проверьте их.") : null, W.pay(), h("div", {className: "grid"}, W.rate(), W.currency()), h("div", {className: "grid"}, W.format(), W.grade(), W.employment()), W.visible()),
+  () => {
+    const block = (n, rows, top) => h("section", {className: "card"}, h("div", {className: "line"}, h("h2", {}, STEPS[n]), h("button", {className: "btn", type: "button", "aria-label": "Изменить: " + STEPS[n], onclick: () => go(n)}, icon("pencil"), "Изменить")), top,
+      h("dl", {}, rows.flatMap(([l, v, optional]) => [h("dt", {}, l), h("dd", {className: v || optional ? "" : "none"}, v || (optional ? "—" : "Не заполнено"))])));
+    const full = `${S.first_name} ${S.last_name}`.trim(), pic = h("i", {}, photo ? "" : (S.first_name[0] || "") + (S.last_name[0] || "")); if (photo) pic.style.backgroundImage = `url(${photo})`;
+    const langs = S.languages.filter(l => l.language || l.was || l.level).map(l => `${l.language || l.was} — ${levelName(l.level || "—") || "уровень не указан"}`).join("\n");
+    const after = {me: "Резюме видите только вы: в каталоге «Найти специалиста» его не найдут, даже опубликованное. Чтобы его увидели работодатели, измените видимость на шаге «Условия».", team: "После публикации резюме увидят только члены вашей команды.",
+      platform: "После публикации резюме появится в каталоге «Найти специалиста» для всех пользователей AKRONTA.", internet: "После публикации резюме появится в каталоге «Найти специалиста»."}[S.visible];
+    return h("div", {className: "sum"},
+      block(0, [["Дата рождения", S.birth_date && S.birth_date.split("-").reverse().join(".")], ["Где живёте", [S.city, S.country].filter(Boolean).join(", ")], ["Контакты", [S.phone, S.email].filter(Boolean).join(" · ")]], h("div", {className: "ava"}, pic, h("div", {}, h("b", {}, full || "Имя не указано"), h("span", {}, photo ? "Фото добавлено" : "Без фото")))),
+      block(1, [["Должность", S.title], ["О себе", S.about], ["Навыки", S.skills.length ? h("div", {className: "chips"}, S.skills.map(s => h("span", {className: "chip" + (AKRONTA.skills.includes(s) ? "" : " alien")}, s))) : ""], ["Языки", langs], ["Портфолио", S.portfolio_links.filter(Boolean).join("\n"), true]]),
+      block(2, S.no_experience ? [["Опыт работы", "Нет опыта работы"]] : S.experience.length ? [["Опыт работы", span(totalMonths())], ...S.experience.map(x => [x.company, x.position])] : [["Опыт работы", ""]]),
+      block(3, [["Ставка", +S.rate > 0 ? [S.rate, S.currency, "·", name(PAY, S.pay)].filter(Boolean).join(" ") : ""], ["Формат работы", name(FORMAT, S.format)], ["Уровень", name(GRADE, S.grade)], ["Занятость", name(EMPLOYMENT, S.employment)], ["Кто видит", name(VISIBLE, S.visible)]]),
+      note("info", "info", after), h("p", {className: "msg", role: "alert", id: "finalMsg", style: "margin:0"}));
+  },
+];
+function photoBox() {
+  const pick = h("input", {type: "file", accept: "image/*", hidden: true, onchange: e => { const f = e.target.files[0]; if (!f) return; if (photo) URL.revokeObjectURL(photo); photo = URL.createObjectURL(f); b.replaceChildren(h("img", {src: photo, alt: "Фото"})); }});
+  const b = h("button", {className: "photo", type: "button", "aria-label": "Загрузить фото", onclick: () => pick.click()});
+  if (photo) b.append(h("img", {src: photo, alt: "Фото"}));
+  else { const t = document.createElement("template"); t.innerHTML = '<svg width="100%" height="100%" viewBox="0 0 184 184" aria-hidden="true"><g fill="#fff"><circle cx="92" cy="84" r="34"/><path d="M36 167a65 65 0 0 1 112 0 92 92 0 0 1-112 0z"/></g></svg>'; b.append(t.content.firstChild); }
+  return h("div", {}, b, pick);
+}
+function check(n) {
+  const e = {};
+  if (n === 0) { for (const k of ["first_name", "last_name", "birth_date", "country", "city", "phone", "email"]) if (!S[k].trim()) e[k] = NEED;
+    if (S.phone && !/^\+?\d{9,15}$/.test(S.phone)) e.phone = "Формат телефона недопустим"; if (S.email && !/^\S+@\S+\.\S+$/.test(S.email)) e.email = "Формат почты недопустим"; }
+  if (n === 1) { for (const k of ["title", "about"]) if (!S[k].trim()) e[k] = NEED; if (!S.skills.length) e.skills = NEED; if (!S.languages.length || S.languages.some(l => !l.language || !l.level)) e.languages = true; }
+  if (n === 2 && !S.no_experience) { if (!S.experience.length) e.experience = "Добавьте место работы или отметьте «Нет опыта работы»"; else if (S.experience.some(x => !x.company || !x.position || !x.duties || !x.start || !(x.current || x.end))) e.experience = "Не у всех мест работы заполнены даты, организация, должность и обязанности"; }
+  if (n === 3) { if (!(+S.rate > 0)) e.rate = "Ставка должна быть больше 0"; if (!S.currency) e.currency = NEED; }
+  return e;
+}
+function download() {
+  const {skills, languages, ...rest} = S;
+  const out = {...rest, skills: skills.filter(s => AKRONTA.skills.includes(s)), skills_not_in_akronta: skills.filter(s => !AKRONTA.skills.includes(s)), languages: languages.filter(l => l.language || l.was).map(l => ({language: l.language || l.was, level: l.level})),
+    rate: +S.rate || null, portfolio_links: S.portfolio_links.filter(Boolean), experience: S.no_experience ? [] : S.experience};
+  const a = h("a", {download: "resume.json", href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type: "application/json"}))});
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function publish() {
+  const bad = [0, 1, 2, 3].filter(n => Object.keys(check(n)).length), m = $("finalMsg");
+  m.style.color = ""; m.textContent = job ? "Дождитесь, пока закончится разбор файла." : bad.length ? "Не всё заполнено. Проверьте шаги: " + bad.map(n => STEPS[n]).join(", ") + "." : "";
+  if (!m.textContent) { m.style.color = "var(--green)"; m.textContent = "Все поля заполнены. Прототип не связан с сайтом, поэтому ничего не опубликовано. Результат можно скачать."; }
+}
+function next() { errors = check(step); if (!Object.keys(errors).length) return go(step + 1); draw(); const w = $("w-" + Object.keys(errors)[0]); w?.querySelector(".in,button")?.focus(); }
+function draw() {
+  stale.clear();
+  $("steps").replaceChildren(...STEPS.map((s, i) => h("li", {}, h("button", {type: "button", className: i < step ? "done" : "", "aria-current": i === step ? "step" : null, onclick: () => go(i)}, h("i", {}, i < step ? icon("check", 14) : i + 1), s))));
+  $("shortName").textContent = STEPS[step]; $("shortNo").textContent = `Шаг ${step + 1} из 5`;
+  $("body").replaceChildren(BODY[step]());
+  $("file-box").hidden = !job && !parsed && step > 0;
+  $("saved").replaceChildren(icon("lock", 12), "Данные только на этой странице");
+  $("nav").replaceChildren(step ? h("button", {className: "btn", type: "button", id: "back", onclick: () => go(step - 1)}, icon("prev"), "Назад") : h("button", {className: "btn", type: "button", id: "back", onclick: restart}, "Отмена"),
+    h("div", {className: "r"}, step < 4 ? h("button", {className: "btn main", type: "button", id: "next", onclick: next}, "Далее: " + STEPS[step + 1].toLowerCase(), icon("next"))
+      : [h("button", {className: "btn out", type: "button", id: "save", onclick: download}, "Скачать результат"), h("button", {className: "btn main", type: "button", id: "next", onclick: publish}, icon("check"), "Опубликовать резюме")]));
+}
+function go(n) { errors = {}; step = n; draw(); $("title").focus({preventScroll: true}); scrollTo({top: 0}); }
+
+/* ---------- файл ---------- */
+function apply(fields) {
+  // то, что человек уже поправил, не трогаем
+  for (const [k, v] of Object.entries(fields)) {
+    if (touched.has(k) || !(k in S)) continue;
+    if (k === "no_experience") { if (v && job) continue; if (S[k] !== v) { S[k] = v; if (step === 2) redraw("experience"); } continue; }
+    const has = Array.isArray(v) ? v.length > 0 : !!v, value = fromFile(k, v ?? "");
+    if (JSON.stringify(S[k]) === JSON.stringify(value) && auto.has(k) === has) continue;
+    S[k] = value; if (has) auto.add(k); else auto.delete(k); delete errors[k];
+    // поле, в котором сейчас стоит курсор, перерисуем, когда из него выйдут
+    if ($("w-" + k)?.contains(document.activeElement)) stale.add(k); else redraw(k);
+  }
+  if (step === 4) draw();
+}
+addEventListener("focusout", () => setTimeout(() => { for (const k of [...stale]) if (!$("w-" + k)?.contains(document.activeElement)) { stale.delete(k); redraw(k); } }));
+function status(kind, title, info, button, action) {
+  const box = $("file-box"); box.className = kind; $("stTitle").textContent = title; $("stText").textContent = info;
+  $("bar").hidden = kind !== "run"; $("stBtn").textContent = button; $("stBtn").onclick = action; box.querySelector("svg").replaceWith(icon({ok: "check", bad: "warn"}[kind] || "upload", 24));
+}
+const choose = () => $("file").click();
+const idle = (kind = "idle", title = "Заполнить из файла", info = "Перетащите сюда резюме в PDF или Word. Файл разбирается на этом компьютере.") => status(kind, title, info, "Выбрать файл", choose);
+function reset() { clearInterval(timer); if (photo) URL.revokeObjectURL(photo); S = empty(); photo = ""; hints = {}; parsed = false; touched.clear(); auto.clear(); }
+function restart() { const j = job; job = null; j?.abort(); reset(); $("file").value = ""; idle(); go(0); }
+async function parse(file) {
+  if (!/\.(pdf|docx)$/i.test(file.name)) return idle("bad", "Файл не подходит", "Нужен файл PDF или DOCX.");
+  if (file.size > 20 * 1024 * 1024) return idle("bad", "Файл не подходит", "Он больше 20 МБ.");
+  const old = job; job = null; old?.abort(); reset(); parsed = true;
+  const me = job = new AbortController(), began = Date.now(), passed = () => Math.round((Date.now() - began) / 1000); let stage = "Читаю файл";
+  go(0);
+  const tick = () => status("run", stage, `${file.name}, прошло ${passed()} с. Готовые поля можно сразу править.`, "Остановить", () => me.abort());
+  tick(); timer = setInterval(tick, 1000);
+  const finish = (kind, title, info) => { if (job !== me) return; clearInterval(timer); job = null; $("file").value = ""; status(kind, title, info, "Другой файл", choose); };
+  try {
+    const r = await fetch("/api/parse", {method: "POST", body: file, headers: {"X-Filename": encodeURIComponent(file.name)}, signal: me.signal});
+    if (!r.ok) throw new Error(await r.text());
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = "", over = false;
+    for (;;) {
+      const {value, done} = await reader.read(); if (done) break;
+      const lines = (rest + value).split("\n"); rest = lines.pop();
+      for (const line of lines.filter(Boolean)) {
+        const e = JSON.parse(line); if (job !== me) return;
+        if (e.type === "error") throw new Error(e.text);
+        if (e.type === "fields") { stage = "Раскладываю по полям"; tick(); apply(e.fields); }
+        if (e.type === "done") { over = true; finish("ok", "Резюме разобрано", `${file.name}, ${passed()} с. Проверьте каждый шаг.`); apply(e.fields); }
+      }
+    }
+    if (!over) throw new Error("Соединение с программой оборвалось. Проверьте терминал.");
+  } catch (e) {
+    if (e.name === "AbortError") finish("bad", "Разбор остановлен", "Заполненные поля остались, остальные можно ввести вручную.");
+    else finish("bad", "Не получилось разобрать файл", e.message === "Failed to fetch" ? "Программа не отвечает. Запустите python app.py." : e.message);
+  }
+}
+$("file").onchange = e => e.target.files[0] && parse(e.target.files[0]);
+$("again").onclick = restart;
+for (const n of ["dragover", "dragleave", "drop"]) addEventListener(n, e => { e.preventDefault(); $("file-box").classList.toggle("over", n === "dragover"); if (n === "drop" && !job && e.dataTransfer.files[0]) parse(e.dataTransfer.files[0]); });
+idle(); draw();
+</script>
+</body>
+</html>
