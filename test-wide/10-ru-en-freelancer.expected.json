@@ -1,0 +1,54 @@
+{
+  "first_name": "Санжар",
+  "last_name": "Алиев",
+  "birth_date": "1996-09-30",
+  "country": "Казахстан",
+  "city": "Астана",
+  "phone": "+77000101010",
+  "email": "sanzhar.photo@example.com",
+  "title": "Фотограф и видеограф",
+  "about": "Снимаю свадьбы, репортажи и рекламу. Сам монтирую и делаю цветокоррекцию.",
+  "skills": [
+    "Adobe Lightroom",
+    "Premiere Pro",
+    "DaVinci Resolve",
+    "студийный свет"
+  ],
+  "languages": [
+    {
+      "language": "Қазақша",
+      "level": null
+    },
+    {
+      "language": "Русский",
+      "level": "C2"
+    },
+    {
+      "language": "English",
+      "level": "B2"
+    }
+  ],
+  "portfolio_links": [
+    "https://www.behance.net/sanzhar-test-example",
+    "https://example.com/sanzhar-video"
+  ],
+  "experience": [
+    {
+      "start": "2018-09",
+      "end": null,
+      "current": true,
+      "company": "Самозанятый",
+      "position": "Фотограф-фрилансер",
+      "duties": "Снял более двухсот мероприятий.\nРаботаю с агентствами и частными клиентами."
+    },
+    {
+      "start": "2021-01",
+      "end": "2023-12",
+      "current": false,
+      "company": "ТОО «Нұр Медиа»",
+      "position": "Видеограф",
+      "duties": "Снимал и монтировал ролики для соцсетей."
+    }
+  ],
+  "no_experience": false
+}

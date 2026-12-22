@@ -1,0 +1,40 @@
+{
+  "first_name": "Мээрим",
+  "last_name": "Садыкова",
+  "birth_date": "1998-05-03",
+  "country": "Кыргызстан",
+  "city": "Ош",
+  "phone": "0555000333",
+  "email": "meerim.sadykova@example.com",
+  "title": "Графический дизайнер",
+  "about": "Делаю фирменный стиль и упаковку для небольших производств.",
+  "skills": [
+    "Figma",
+    "Adobe Illustrator",
+    "Adobe Photoshop"
+  ],
+  "languages": [
+    {
+      "language": "Кыргызский",
+      "level": null
+    },
+    {
+      "language": "Русский",
+      "level": "B2"
+    }
+  ],
+  "portfolio_links": [
+    "behance.net/meerim-test-example"
+  ],
+  "experience": [
+    {
+      "start": "2020-06",
+      "end": "2024-11",
+      "current": false,
+      "company": "ОсОО «Сулайман Принт»",
+      "position": "Графический дизайнер",
+      "duties": "Готовила макеты упаковки к печати.\nРисовала иллюстрации для каталогов."
+    }
+  ],
+  "no_experience": false
+}

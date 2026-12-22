@@ -1,0 +1,48 @@
+{
+  "first_name": "Данияр",
+  "last_name": "Ким",
+  "birth_date": "1990-01-09",
+  "country": "Казахстан",
+  "city": "Алматы",
+  "phone": "+77000000444",
+  "email": "daniyar.kim@example.com",
+  "title": "Менеджер по продажам",
+  "about": "Продаю оборудование для ресторанов, веду сделки от звонка до поставки.",
+  "skills": [
+    "Переговоры",
+    "холодные звонки",
+    "Bitrix24"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": null
+    },
+    {
+      "language": "Казахский",
+      "level": "B1"
+    }
+  ],
+  "portfolio_links": [
+    "https://example.com/daniyar-cases"
+  ],
+  "experience": [
+    {
+      "start": "2019-02",
+      "end": null,
+      "current": true,
+      "company": "ТОО «Достык Маркет»",
+      "position": "Менеджер по продажам",
+      "duties": "Веду сорок постоянных клиентов.\nЗаключаю договоры поставки."
+    },
+    {
+      "start": "2015-05",
+      "end": "2019-01",
+      "current": false,
+      "company": "ТОО «Техно Арна»",
+      "position": "Продавец-консультант",
+      "duties": "Консультировал покупателей в торговом зале."
+    }
+  ],
+  "no_experience": false
+}

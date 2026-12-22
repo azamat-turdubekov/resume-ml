@@ -63,9 +63,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(404, b"")
         size = int(self.headers.get("Content-Length") or 0)
         suffix = Path(unquote(self.headers.get("X-Filename", ""))).suffix.lower()
-        if suffix not in (".pdf", ".docx"):
+        if suffix not in (".pdf", ".doc", ".docx"):
             self.close_connection = True
-            return self.answer(400, "Подходят только файлы PDF и DOCX.".encode())
+            return self.answer(400, "Подходят только файлы PDF, DOC и DOCX.".encode())
         if not 0 < size <= MAX_SIZE:
             self.close_connection = True
             return self.answer(400, "Файл пустой или больше 20 МБ.".encode())

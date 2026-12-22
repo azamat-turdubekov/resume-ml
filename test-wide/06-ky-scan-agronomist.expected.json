@@ -1,0 +1,38 @@
+{
+  "first_name": "Бакыт",
+  "last_name": "Сооронбаев",
+  "birth_date": "1979-12-08",
+  "country": "Кыргызстан",
+  "city": "Талас",
+  "phone": "+996555006006",
+  "email": "bakyt.test@example.com",
+  "title": "Агроном",
+  "about": "Буурчак жана жүгөрү өстүрүү боюнча жыйырма жылдык тажрыйбам бар.",
+  "skills": [
+    "Сугаруу",
+    "топурак анализи",
+    "жер семирткичтер"
+  ],
+  "languages": [
+    {
+      "language": "Кыргыз тили",
+      "level": null
+    },
+    {
+      "language": "Орус тили",
+      "level": "B2"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2010-03",
+      "end": null,
+      "current": true,
+      "company": "«Талас Дан» кооперативи",
+      "position": "Башкы агроном",
+      "duties": "Себүү планын түзөм.\nТопурактын абалын текшерем."
+    }
+  ],
+  "no_experience": false
+}

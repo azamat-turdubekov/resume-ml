@@ -1,0 +1,47 @@
+{
+  "first_name": "Виктор",
+  "last_name": "Мельник",
+  "birth_date": null,
+  "country": "Кыргызстан",
+  "city": "Токмок",
+  "phone": "0555007007",
+  "email": "viktor.melnik@example.com",
+  "title": "сварщик",
+  "about": null,
+  "skills": [
+    "ручная дуговая сварка",
+    "аргон",
+    "полуавтомат",
+    "чтение чертежей"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": null
+    },
+    {
+      "language": "Кыргызский",
+      "level": null
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2008-05",
+      "end": "2016-11",
+      "current": false,
+      "company": "ОсОО «Токмок Металл»",
+      "position": "сварщик",
+      "duties": "варил ворота, ограждения и лестницы"
+    },
+    {
+      "start": "2017-02",
+      "end": null,
+      "current": true,
+      "company": "ОсОО «Чүй Арматура»",
+      "position": "сварщик",
+      "duties": "собираю каркасы для бетонных плит и проверяю швы"
+    }
+  ],
+  "no_experience": false
+}

@@ -1,0 +1,37 @@
+{
+  "first_name": "Елена",
+  "last_name": "Осипова",
+  "birth_date": "1989-11-17",
+  "country": "Кыргызстан",
+  "city": "Каракол",
+  "phone": "+996555000555",
+  "email": "elena.osipova@example.com",
+  "title": "Воспитатель детского сада",
+  "about": "Работаю с детьми от трёх до шести лет, люблю театр и рисование.",
+  "skills": [
+    "Развивающие занятия",
+    "работа с родителями"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": null
+    },
+    {
+      "language": "Кыргызский",
+      "level": "A2"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2012-09",
+      "end": null,
+      "current": true,
+      "company": "Детский сад «Ак-Куу»",
+      "position": "Воспитатель",
+      "duties": "Веду группу из двадцати детей.\nГотовлю праздники и занятия."
+    }
+  ],
+  "no_experience": false
+}

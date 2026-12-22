@@ -1,0 +1,50 @@
+{
+  "first_name": "Жылдыз",
+  "last_name": "Исакова",
+  "birth_date": "1985-07-19",
+  "country": "Кыргызстан",
+  "city": "Джалал-Абад",
+  "phone": "+996555008008",
+  "email": "jyldyz.isakova@example.com",
+  "title": "Врач-терапевт",
+  "about": "Работаю в поликлинике и веду школу для пациентов с диабетом.",
+  "skills": [
+    "Приём пациентов",
+    "ЭКГ",
+    "медицинская документация"
+  ],
+  "languages": [
+    {
+      "language": "Кыргызский",
+      "level": null
+    },
+    {
+      "language": "русский",
+      "level": "C1"
+    },
+    {
+      "language": "английский",
+      "level": "A2"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2014-08",
+      "end": null,
+      "current": true,
+      "company": "Центр семейной медицины № 3",
+      "position": "Врач-терапевт",
+      "duties": "Веду приём и назначаю лечение."
+    },
+    {
+      "start": "2011-09",
+      "end": "2014-07",
+      "current": false,
+      "company": "Областная больница Джалал-Абада",
+      "position": "Врач-ординатор",
+      "duties": "Наблюдала пациентов в стационаре."
+    }
+  ],
+  "no_experience": false
+}

@@ -11,7 +11,7 @@
 @font-face{font-family:"Golos Text";font-weight:400 900;src:url(fonts/golos-text-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 @font-face{font-family:"Golos Text";font-weight:400 900;src:url(fonts/golos-text-cyrillic-ext-wght-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F}
 @font-face{font-family:"Golos Text";font-weight:400 900;src:url(fonts/golos-text-cyrillic-wght-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-:root{--accent:#513bf7;--accent-soft:#eeebfe;--ink:#09090b;--muted:#62626a;--line:#e4e4e7;--field:#85858e;--grey:#f4f4f5;--side:#fafafa;--red:#d1001c;--green:#157f3c;--warn:#fdf0d5}
+:root{--accent:#513bf7;--accent-soft:#eeebfe;--ink:#09090b;--muted:#62626a;--line:#e4e4e7;--field:#85858e;--grey:#f4f4f5;--side:#fafafa;--red:#d1001c;--green:#157f3c}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:#fff;color:var(--ink);font:14px/20px "Golos Text",sans-serif;-webkit-font-smoothing:antialiased}
@@ -75,7 +75,7 @@ textarea.in{display:block;height:160px;resize:vertical}
 .in::placeholder{color:var(--muted);opacity:1}.in:focus{outline:2px solid var(--ink);outline-offset:0;border-color:transparent}.in:disabled{opacity:.5}
 .err>.lab{color:var(--red)}.msg{color:var(--red);font-weight:500;margin-top:8px}.msg:empty{display:none}
 .hint{font-size:12px;line-height:16px;color:var(--muted);margin-top:8px}.count{font-size:12px;line-height:16px;color:var(--muted);text-align:right;margin-top:8px}
-.note{background:var(--grey);border-radius:12px;padding:12px 16px;display:flex;gap:12px}.note.warn{background:var(--warn)}.note.warn svg{color:#92400e}.note.info{background:var(--accent-soft)}
+.note{background:var(--grey);border-radius:12px;padding:12px 16px;display:flex;gap:12px}.note.info{background:var(--accent-soft)}
 .combo{position:relative}.combo .in{padding-right:28px}.combo.has .in{padding-right:48px}
 .combo .ic{position:absolute;top:0;right:8px;height:100%;display:grid;place-items:center;width:16px}.combo .cl{right:26px}
 .pop{position:absolute;z-index:30;left:0;top:calc(100% + 4px);min-width:100%;max-height:292px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 12px #0000001f;padding:4px}
@@ -86,8 +86,8 @@ textarea.in{display:block;height:160px;resize:vertical}
 .cal .two{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-bottom:12px}.cal .pop{max-height:200px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}.days span{color:var(--muted);line-height:28px;font-size:13px}.days button{height:36px;border-radius:8px}.days button:hover{background:var(--grey)}.days .off{color:#a1a1aa}.days .sel{background:var(--accent);color:#fafafa}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips:empty{display:none}
-.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;background:var(--grey);border:1px solid transparent;border-radius:99px;padding:4px 10px;overflow-wrap:anywhere}.chip.alien{background:#fff;border:1px dashed var(--field);color:var(--muted)}
-.rows{display:grid;gap:8px;margin-bottom:8px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row.del{grid-template-columns:1fr 1fr 36px;column-gap:12px}.row.one{grid-template-columns:1fr}.row.one.del{grid-template-columns:1fr 36px;column-gap:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;background:var(--grey);border:1px solid transparent;border-radius:99px;padding:4px 10px;overflow-wrap:anywhere}
+.rows{display:grid;gap:8px;margin-bottom:8px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row.del{grid-template-columns:1fr 1fr 36px;column-gap:12px}.row.link{grid-template-columns:176px 1fr;gap:8px}.row.link.del{grid-template-columns:176px 1fr 36px}
 .tiny{display:block;font-size:12px;line-height:16px;font-weight:500;color:var(--muted);margin:2px 0 8px}
 .sqb{width:36px;height:36px;border-radius:6px;display:grid;place-items:center}.sqb:hover{background:var(--grey)}.sqb.red{color:var(--red);width:40px;height:40px;border-radius:12px}
 .line{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -110,7 +110,7 @@ dialog h2{font-size:18px;line-height:28px;margin-bottom:16px}dialog .box{border:
 .jr{display:grid;grid-template-columns:100px 1fr;align-items:start}.jr.big{grid-template-columns:123px 1fr}.jr>.jl{font-weight:500;line-height:14px}.jl em{font-style:normal;color:var(--red)}.jr textarea.in{height:80px}.jr .msg{margin-top:0}.jr .two{display:grid;grid-template-columns:182fr 112fr;gap:16px}.jr .check{font-size:16px;margin-bottom:4px}
 dialog .nav{justify-content:flex-end;margin:0;gap:16px}
 @media (max-width:900px){aside{display:none}main{margin-left:0;padding:80px 16px 48px}}
-@media (max-width:760px){.steps{display:none}.short{display:flex;justify-content:space-between;margin-bottom:16px;color:var(--muted)}.short b{color:var(--ink);font-weight:600}.who{grid-template-columns:1fr}.photo{order:-1;width:120px;height:120px;margin:auto}.grid,.cards{grid-template-columns:1fr}.logo{font-size:18px;white-space:nowrap}.proto{margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header .sq{flex:none}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}#file-box{flex-wrap:wrap}#file-box div{flex-basis:60%}.nav .r{flex-wrap:wrap;justify-content:flex-end}.seg button{font-size:13px;padding:0 4px}.job{padding:16px}dialog{padding:16px}dialog .box{padding:16px}.jr,.jr.big{grid-template-columns:1fr;gap:6px}}
+@media (max-width:760px){.steps{display:none}.short{display:flex;justify-content:space-between;margin-bottom:16px;color:var(--muted)}.short b{color:var(--ink);font-weight:600}.who{grid-template-columns:1fr}.photo{order:-1;width:120px;height:120px;margin:auto}.grid,.cards{grid-template-columns:1fr}.row.link{grid-template-columns:136px 1fr}.row.link.del{grid-template-columns:136px 1fr 36px}.logo{font-size:18px;white-space:nowrap}.proto{margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header .sq{flex:none}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}#file-box{flex-wrap:wrap}#file-box div{flex-basis:60%}.nav .r{flex-wrap:wrap;justify-content:flex-end}.seg button{font-size:13px;padding:0 4px}.job{padding:16px}dialog{padding:16px}dialog .box{padding:16px}.jr,.jr.big{grid-template-columns:1fr;gap:6px}}
 </style>
 </head>
 <body>
@@ -140,7 +140,7 @@ dialog .nav{justify-content:flex-end;margin:0;gap:16px}
   <nav aria-label="Шаги"><ol class="steps" id="steps"></ol><div class="short"><b id="shortName"></b><span id="shortNo"></span></div></nav>
   <div id="file-box" class="idle"><span data-i="upload" data-s="24"></span>
     <div role="status"><b id="stTitle"></b><span id="stText"></span><p class="bar" id="bar" hidden><i></i></p></div>
-    <button class="btn out" id="stBtn" type="button"></button><input type="file" id="file" accept=".pdf,.docx" hidden></div>
+    <button class="btn out" id="stBtn" type="button"></button><input type="file" id="file" accept=".pdf,.doc,.docx" hidden></div>
   <div id="body"></div>
   <p class="saved" id="saved"></p>
   <div class="nav" id="nav"></div>
@@ -195,14 +195,15 @@ const FORMAT = [["office", "Офисный"], ["remote", "Удаленный"], 
 const GRADE = [["entry_level", "Начальный"], ["intermediate", "Средний"], ["expert", "Эксперт"]];
 const EMPLOYMENT = [["hourly", "Гибкий график"], ["part_time", "Частичная"], ["full_time", "Полная"]];
 const VISIBLE = [["internet", "Все", "Видимо для всех онлайн"], ["platform", "Все пользователи AKRONTA", "Видимо для всех авторизованных пользователей AKRONTA"],
-  ["team", "Только члены команды", "Видимо только для членов вашей команды."], ["me", "Только я", "Видимо только для вас. Вы можете изменить это позже."]];
+  ["team", "Только члены команды", "Видимо только для членов вашей команды."]];
+const LINKS = ["LinkedIn", "GitHub", "Behance", "Портфолио", "Другое"];
 const NEED = "Поле обязательно для заполнения";
 const name = (list, key) => list.find(x => x[0] === key)[1];
 const levelName = v => AKRONTA.levels.find(l => l.startsWith(v)) || "";
 
 // значения по умолчанию на шаге «Условия» такие же, как на сайте
 const empty = () => ({first_name: "", last_name: "", birth_date: "", country: "", city: "", phone: "", email: "", title: "", about: "", skills: [], languages: [{language: "", level: null}],
-  portfolio_links: [""], experience: [], no_experience: false, pay: "fixed", rate: "0", currency: "", format: "office", grade: "entry_level", employment: "full_time", visible: "platform"});
+  portfolio_links: [{type: "", url: ""}], experience: [], no_experience: false, pay: "fixed", rate: "0", currency: "", format: "office", grade: "entry_level", employment: "full_time", visible: "platform"});
 let S = empty(), touched = new Set(), auto = new Set(), stale = new Set(), hints = {}, photo = "", step = 0, errors = {}, job = null, timer = null, parsed = false;
 
 /* ---------- сверка со списками AKRONTA ---------- */
@@ -217,7 +218,8 @@ function fromFile(key, v) {
   if (key === "country") { const c = known("countries", v); if (v && !c) hints.country = `В резюме: ${v}. В списке AKRONTA такой страны нет.`; else delete hints.country; return c; }
   if (key === "skills") return [...new Set(v.map(s => known("skills", s) || s))];
   if (key === "languages") return v.length ? v.map(l => { const n = known("languages", l.language); return {language: n, level: l.level || null, was: n ? "" : l.language, source: l.source}; }) : empty().languages;
-  if (key === "portfolio_links" && !v.length) return [""];
+  // тип ставим сами, только когда он ясен по адресу
+  if (key === "portfolio_links") return v.length ? v.map(url => ({type: LINKS.slice(0, 3).find(t => new RegExp(`(^|[/.])${t}\\.(com|net)([/:?#]|$)`, "i").test(url)) || "", url})) : empty().portfolio_links;
   return v;
 }
 
@@ -244,8 +246,12 @@ function text(key, label, {placeholder, max, area, type = "text", wide, mode} = 
   return wrap(key, label, e, {id, wide, extra: count});
 }
 let serial = 0;
-/* Поле с выпадающим списком: печатаешь — список сужается. free разрешает своё значение. */
-function combo({id, label, value = "", options, pick, placeholder, free, clearable = true, disabled, short}) {
+// пока кнопка мыши нажата, поле не перерисовываем: иначе «Далее» сдвинется из-под курсора
+let pressed = false;
+addEventListener("pointerdown", () => { pressed = true; }, true);
+for (const e of ["pointerup", "pointercancel"]) addEventListener(e, () => { pressed = false; }, true);
+/* Поле с выпадающим списком: печатаешь — список сужается. free и own разрешают своё значение, own при этом показывает, что в списке его нет. */
+function combo({id, label, value = "", options, pick, placeholder, free, own, clearable = true, disabled, short}) {
   const list = "l" + ++serial; let act = -1, shown = [];
   const input = h("input", {id, className: "in", value, placeholder, disabled, autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-controls": list, "aria-label": label,
     onclick: () => { if (pop.hidden) { input.select(); open(""); } }, oninput: () => open(input.value), onkeydown: key, onblur: close});
@@ -269,7 +275,7 @@ function combo({id, label, value = "", options, pick, placeholder, free, clearab
     const t = input.value.trim(); hide(); if (t === value || (short && value && t === short(value))) return;
     if (!t && clearable) return choose("");
     const all = typeof options === "function" ? options() : options, same = all.find(o => plain(o) === plain(t));
-    if (same || free) choose(same || t); else input.value = value;
+    if (same || free || own) choose(same || t); else input.value = value;
   }
   function key(e) {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (pop.hidden) return open(""); act = Math.min(shown.length - 1, Math.max(0, act + (e.key === "ArrowDown" ? 1 : -1))); light(); }
@@ -312,10 +318,15 @@ const W = {
   phone: () => text("phone", "Телефон", {placeholder: "Номер телефона", type: "tel"}), email: () => text("email", "Электронная почта", {placeholder: "Электронная почта", type: "email"}),
   title: () => text("title", "Должность", {max: 64, wide: true}), about: () => text("about", "О себе", {max: 3500, area: true, wide: true}),
   skills() {
-    const alien = S.skills.filter(s => !AKRONTA.skills.includes(s));
-    return wrap("skills", "Навыки", combo({id: "f-skills", options: () => AKRONTA.skills.filter(s => !S.skills.includes(s)), placeholder: "Добавить навык", clearable: false, pick: v => { set("skills", [...S.skills, v]); $("f-skills").focus(); }}), {id: "f-skills", extra: [
-      h("div", {className: "chips"}, S.skills.map(s => h("span", {className: "chip" + (alien.includes(s) ? " alien" : ""), title: alien.includes(s) ? "Нет в списке навыков AKRONTA" : null}, s, h("button", {type: "button", "aria-label": "Убрать " + s, onclick: () => set("skills", S.skills.filter(x => x !== s))}, icon("x", 14))))),
-      alien.length ? h("p", {className: "hint"}, "Пунктиром отмечены навыки из файла, которых нет в списке AKRONTA. На сайте их сейчас выбрать нельзя.") : null]});
+    // свой навык, которого нет в списке, добавляется при выходе из поля, как на сайте
+    const pick = v => {
+      const inside = document.activeElement?.id === "f-skills", s = known("skills", v) || v;
+      if (!S.skills.some(x => plain(x) === plain(s))) S.skills = [...S.skills, s];
+      touch("skills");
+      if (inside) { redraw("skills"); $("f-skills").focus(); } else if (pressed) addEventListener("pointerup", () => setTimeout(() => redraw("skills")), {once: true}); else redraw("skills");
+    };
+    return wrap("skills", "Навыки", combo({id: "f-skills", options: () => AKRONTA.skills.filter(s => !S.skills.includes(s)), placeholder: "Добавить навык", clearable: false, own: true, pick}), {id: "f-skills", extra:
+      h("div", {className: "chips"}, S.skills.map(s => h("span", {className: "chip"}, s, h("button", {type: "button", "aria-label": "Убрать " + s, onclick: () => set("skills", S.skills.filter(x => x !== s))}, icon("x", 14)))))});
   },
   languages() {
     const many = S.languages.length > 1, edit = () => { touched.add("languages"); $("w-languages")?.querySelector(".tag")?.remove(); };
@@ -328,9 +339,10 @@ const W = {
   },
   portfolio_links() {
     const many = S.portfolio_links.length > 1;
-    return wrap("portfolio_links", "Ссылка на портфолио", [h("div", {className: "rows"}, S.portfolio_links.map((v, i) => h("div", {className: "row one" + (many ? " del" : "")},
-      h("input", {className: "in", type: "url", value: v, "aria-label": "Ссылка на портфолио", oninput: e => { S.portfolio_links[i] = e.target.value; touch("portfolio_links"); }}), many ? trash("Убрать ссылку", () => set("portfolio_links", S.portfolio_links.filter((_, n) => n !== i))) : null))),
-      addBtn("Добавить поле", () => set("portfolio_links", [...S.portfolio_links, ""]))], {required: false, wide: true});
+    return wrap("portfolio_links", "Ссылка на портфолио", [h("div", {className: "rows"}, S.portfolio_links.map((l, i) => h("div", {className: "row link" + (many ? " del" : "")},
+      combo({label: "Тип ссылки", value: l.type, options: LINKS, placeholder: "Тип ссылки", clearable: false, pick: v => { l.type = v; touch("portfolio_links"); }}),
+      h("input", {className: "in", type: "url", value: l.url, "aria-label": "Ссылка на портфолио", oninput: e => { l.url = e.target.value; touch("portfolio_links"); }}), many ? trash("Убрать ссылку", () => set("portfolio_links", S.portfolio_links.filter((_, n) => n !== i))) : null))),
+      addBtn("Добавить поле", () => set("portfolio_links", [...S.portfolio_links, {type: "", url: ""}]))], {required: false, wide: true});
   },
   experience() {
     const total = S.no_experience ? 0 : totalMonths();
@@ -345,7 +357,7 @@ const W = {
   pay: () => choice("pay", "Как получать оплату", PAY, "cards"), rate: () => text("rate", "Ставка", {mode: "decimal"}),
   currency: () => wrap("currency", "Валюта", combo({id: "f-currency", value: S.currency, options: AKRONTA.currencies, pick: v => { S.currency = v; touch("currency"); }}), {id: "f-currency"}),
   format: () => choice("format", "Формат работы", FORMAT, "seg", false), grade: () => choice("grade", "Уровень", GRADE, "seg", false), employment: () => choice("employment", "Занятость", EMPLOYMENT, "seg"),
-  visible() { const w = choice("visible", "Кто видит резюме", VISIBLE, "cards"); if (S.visible === "me") { const n = note("warn", "warn", "С видимостью «Только я» работодатели не найдут резюме в каталоге «Найти специалиста»."); n.style.marginTop = "8px"; w.append(n); } return w; },
+  visible: () => choice("visible", "Кто видит резюме", VISIBLE, "cards"),
 };
 function redraw(key) { $("w-" + key)?.replaceWith(W[key]()); }
 
@@ -397,11 +409,11 @@ const BODY = [
       h("dl", {}, rows.flatMap(([l, v, optional]) => [h("dt", {}, l), h("dd", {className: v || optional ? "" : "none"}, v || (optional ? "—" : "Не заполнено"))])));
     const full = `${S.first_name} ${S.last_name}`.trim(), pic = h("i", {}, photo ? "" : (S.first_name[0] || "") + (S.last_name[0] || "")); if (photo) pic.style.backgroundImage = `url(${photo})`;
     const langs = S.languages.filter(l => l.language || l.was || l.level).map(l => `${l.language || l.was} — ${levelName(l.level || "—") || "уровень не указан"}`).join("\n");
-    const after = {me: "Резюме видите только вы: в каталоге «Найти специалиста» его не найдут, даже опубликованное. Чтобы его увидели работодатели, измените видимость на шаге «Условия».", team: "После публикации резюме увидят только члены вашей команды.",
+    const after = {team: "После публикации резюме увидят только члены вашей команды.",
       platform: "После публикации резюме появится в каталоге «Найти специалиста» для всех пользователей AKRONTA.", internet: "После публикации резюме появится в каталоге «Найти специалиста»."}[S.visible];
     return h("div", {className: "sum"},
       block(0, [["Дата рождения", S.birth_date && S.birth_date.split("-").reverse().join(".")], ["Где живёте", [S.city, S.country].filter(Boolean).join(", ")], ["Контакты", [S.phone, S.email].filter(Boolean).join(" · ")]], h("div", {className: "ava"}, pic, h("div", {}, h("b", {}, full || "Имя не указано"), h("span", {}, photo ? "Фото добавлено" : "Без фото")))),
-      block(1, [["Должность", S.title], ["О себе", S.about], ["Навыки", S.skills.length ? h("div", {className: "chips"}, S.skills.map(s => h("span", {className: "chip" + (AKRONTA.skills.includes(s) ? "" : " alien")}, s))) : ""], ["Языки", langs], ["Портфолио", S.portfolio_links.filter(Boolean).join("\n"), true]]),
+      block(1, [["Должность", S.title], ["О себе", S.about], ["Навыки", S.skills.length ? h("div", {className: "chips"}, S.skills.map(s => h("span", {className: "chip"}, s))) : ""], ["Языки", langs], ["Портфолио", S.portfolio_links.filter(l => l.url).map(l => [l.type, l.url].filter(Boolean).join(": ")).join("\n"), true]]),
       block(2, S.no_experience ? [["Опыт работы", "Нет опыта работы"]] : S.experience.length ? [["Опыт работы", span(totalMonths())], ...S.experience.map(x => [x.company, x.position])] : [["Опыт работы", ""]]),
       block(3, [["Ставка", +S.rate > 0 ? [S.rate, S.currency, "·", name(PAY, S.pay)].filter(Boolean).join(" ") : ""], ["Формат работы", name(FORMAT, S.format)], ["Уровень", name(GRADE, S.grade)], ["Занятость", name(EMPLOYMENT, S.employment)], ["Кто видит", name(VISIBLE, S.visible)]]),
       note("info", "info", after), h("p", {className: "msg", role: "alert", id: "finalMsg", style: "margin:0"}));
@@ -424,9 +436,9 @@ function check(n) {
   return e;
 }
 function download() {
-  const {skills, languages, ...rest} = S;
-  const out = {...rest, skills: skills.filter(s => AKRONTA.skills.includes(s)), skills_not_in_akronta: skills.filter(s => !AKRONTA.skills.includes(s)), languages: languages.filter(l => l.language || l.was).map(l => ({language: l.language || l.was, level: l.level})),
-    rate: +S.rate || null, portfolio_links: S.portfolio_links.filter(Boolean), experience: S.no_experience ? [] : S.experience};
+  const {languages, ...rest} = S;
+  const out = {...rest, languages: languages.filter(l => l.language || l.was).map(l => ({language: l.language || l.was, level: l.level})),
+    rate: +S.rate || null, portfolio_links: S.portfolio_links.filter(l => l.url), experience: S.no_experience ? [] : S.experience};
   const a = h("a", {download: "resume.json", href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type: "application/json"}))});
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -435,16 +447,24 @@ function publish() {
   m.style.color = ""; m.textContent = job ? "Дождитесь, пока закончится разбор файла." : bad.length ? "Не всё заполнено. Проверьте шаги: " + bad.map(n => STEPS[n]).join(", ") + "." : "";
   if (!m.textContent) { m.style.color = "var(--green)"; m.textContent = "Все поля заполнены. Прототип не связан с сайтом, поэтому ничего не опубликовано. Результат можно скачать."; }
 }
-function next() { errors = check(step); if (!Object.keys(errors).length) return go(step + 1); draw(); const w = $("w-" + Object.keys(errors)[0]); w?.querySelector(".in,button")?.focus(); }
+// вперёд, и кнопкой, и через шапку, пускаем до первого шага, где не всё заполнено; назад всегда можно
+function forward(to) {
+  for (let n = 0; n < to; n++) {
+    const bad = check(n), first = Object.keys(bad)[0]; if (!first) continue;
+    if (n !== step) go(n);
+    errors = bad; draw(); $("w-" + first)?.querySelector(".in,button")?.focus(); return;
+  }
+  go(to);
+}
 function draw() {
   stale.clear();
-  $("steps").replaceChildren(...STEPS.map((s, i) => h("li", {}, h("button", {type: "button", className: i < step ? "done" : "", "aria-current": i === step ? "step" : null, onclick: () => go(i)}, h("i", {}, i < step ? icon("check", 14) : i + 1), s))));
+  $("steps").replaceChildren(...STEPS.map((s, i) => h("li", {}, h("button", {type: "button", className: i < step ? "done" : "", "aria-current": i === step ? "step" : null, onclick: () => i > step ? forward(i) : go(i)}, h("i", {}, i < step ? icon("check", 14) : i + 1), s))));
   $("shortName").textContent = STEPS[step]; $("shortNo").textContent = `Шаг ${step + 1} из 5`;
   $("body").replaceChildren(BODY[step]());
   $("file-box").hidden = !job && !parsed && step > 0;
   $("saved").replaceChildren(icon("lock", 12), "Данные только на этой странице");
   $("nav").replaceChildren(step ? h("button", {className: "btn", type: "button", id: "back", onclick: () => go(step - 1)}, icon("prev"), "Назад") : h("button", {className: "btn", type: "button", id: "back", onclick: restart}, "Отмена"),
-    h("div", {className: "r"}, step < 4 ? h("button", {className: "btn main", type: "button", id: "next", onclick: next}, "Далее: " + STEPS[step + 1].toLowerCase(), icon("next"))
+    h("div", {className: "r"}, step < 4 ? h("button", {className: "btn main", type: "button", id: "next", onclick: () => forward(step + 1)}, "Далее: " + STEPS[step + 1].toLowerCase(), icon("next"))
       : [h("button", {className: "btn out", type: "button", id: "save", onclick: download}, "Скачать результат"), h("button", {className: "btn main", type: "button", id: "next", onclick: publish}, icon("check"), "Опубликовать резюме")]));
 }
 function go(n) { errors = {}; step = n; draw(); $("title").focus({preventScroll: true}); scrollTo({top: 0}); }
@@ -473,7 +493,7 @@ const idle = (kind = "idle", title = "Заполнить из файла", info 
 function reset() { clearInterval(timer); if (photo) URL.revokeObjectURL(photo); S = empty(); photo = ""; hints = {}; parsed = false; touched.clear(); auto.clear(); }
 function restart() { const j = job; job = null; j?.abort(); reset(); $("file").value = ""; idle(); go(0); }
 async function parse(file) {
-  if (!/\.(pdf|docx)$/i.test(file.name)) return idle("bad", "Файл не подходит", "Нужен файл PDF или DOCX.");
+  if (!/\.(pdf|docx?)$/i.test(file.name)) return idle("bad", "Файл не подходит", "Нужен файл PDF, DOC или DOCX.");
   if (file.size > 20 * 1024 * 1024) return idle("bad", "Файл не подходит", "Он больше 20 МБ.");
   const old = job; job = null; old?.abort(); reset(); parsed = true;
   const me = job = new AbortController(), began = Date.now(), passed = () => Math.round((Date.now() - began) / 1000); let stage = "Читаю файл";

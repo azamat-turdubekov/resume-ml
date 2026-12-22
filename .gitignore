@@ -1,11 +1,19 @@
 # Резюме людей не должны попасть в git: любые PDF и Word не попадают в репозиторий,
-# кроме десяти выдуманных в test-set
+# кроме выдуманных в test-set, test-hard и test-wide и образцов с сайтов в test-samples
 *.pdf
 *.doc
 *.docx
 /test-set/*
 !/test-set/0[1-9]-*
 !/test-set/10-ru-no-experience.*
+/test-hard/*
+!/test-hard/0[1-9]-*
+/test-wide/*
+!/test-wide/0[1-9]-*
+!/test-wide/10-ru-en-freelancer.*
+/test-samples/*
+!/test-samples/0[1-5]-*
+!/test-samples/README.md
 
 # Результаты и журналы: в них текст резюме
 /results/

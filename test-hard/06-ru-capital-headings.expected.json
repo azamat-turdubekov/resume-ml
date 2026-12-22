@@ -1,0 +1,38 @@
+{
+  "first_name": "Тимур",
+  "last_name": "Жээнбеков",
+  "birth_date": "1984-04-30",
+  "country": "Кыргызстан",
+  "city": "Бишкек",
+  "phone": "+996555000666",
+  "email": "timur.test@example.com",
+  "title": "Инженер-электрик",
+  "about": "Проектирую и обслуживаю электросети жилых и промышленных зданий.",
+  "skills": [
+    "AutoCAD",
+    "чтение чертежей",
+    "охрана труда"
+  ],
+  "languages": [
+    {
+      "language": "Кыргызский",
+      "level": null
+    },
+    {
+      "language": "Русский",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2014-04",
+      "end": null,
+      "current": true,
+      "company": "ОсОО «Нур Энерго»",
+      "position": "Инженер-электрик",
+      "duties": "Составляю схемы электроснабжения.\nПроверяю работу подрядчиков."
+    }
+  ],
+  "no_experience": false
+}

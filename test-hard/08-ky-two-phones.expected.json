@@ -1,0 +1,37 @@
+{
+  "first_name": "Азиз",
+  "last_name": "Маматов",
+  "birth_date": "1987-10-07",
+  "country": "Кыргызстан",
+  "city": "Бишкек",
+  "phone": "+996555000999",
+  "email": "aziz.test@example.com",
+  "title": "Айдоочу",
+  "about": "Он эки жылдан бери жүк ташыйм, кырсыксыз айдайм.",
+  "skills": [
+    "B, C, E категориялары",
+    "унаа оңдоо"
+  ],
+  "languages": [
+    {
+      "language": "Кыргыз тили",
+      "level": null
+    },
+    {
+      "language": "Орус тили",
+      "level": "B1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2013-04",
+      "end": null,
+      "current": true,
+      "company": "«Жол Карго» ЖЧК",
+      "position": "Айдоочу",
+      "duties": "Облустарга жүк жеткирем.\nУнаанын абалын текшерем."
+    }
+  ],
+  "no_experience": false
+}

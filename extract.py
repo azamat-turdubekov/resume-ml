@@ -1,15 +1,19 @@
-"""Резюме (PDF/DOCX) -> Docling -> модель в Ollama -> поля мастера AKRONTA.
+"""Резюме (PDF/DOC/DOCX) -> Docling -> модель в Ollama -> поля мастера AKRONTA.
 
     python extract.py test-resumes/resume-ru-two-columns.pdf --expected test-resumes/resume-ru.expected.json
 
 Всё работает локально: Docling на порту 5001, Ollama на порту 11434.
-Сторонние библиотеки не нужны.
+Сторонние библиотеки не нужны. Для старого формата .doc нужен LibreOffice.
 """
 import argparse
+import html
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -33,6 +37,14 @@ PROMPT = """Ты переносишь данные из резюме в форм
 # Эти правила добавляются, только если код не нашёл текст сам и его должна переписать модель
 ABOUT_RULE = "\n- about: текст раздела «О себе» целиком."
 DUTIES_RULE = "\n- duties: каждая обязанность этого места работы отдельной строкой списка."
+# А эти, если код нашёл несколько вариантов и не может выбрать
+DOUBT_RULES = {
+    "email": "\n- email: почта самого человека, а не рекомендателя, родственника или работодателя.",
+    "phone": "\n- phone: телефон самого человека, а не рекомендателя, родственника или работодателя.",
+    "birth_date": "\n- birth_date: дата рождения самого человека, а не детей или супругов.",
+    "skills": "\n- skills: раздела навыков в резюме нет. Выпиши из текста программы, технологии и инструменты: только названия, без слов «знание» и «опыт».",
+    "portfolio_links": "\n- portfolio_links: сайты с работами самого человека и его профили. Сайты работодателей не включай.",
+}
 
 STR = {"type": ["string", "null"]}
 LIST = {"type": "array", "items": {"type": "string"}}
@@ -66,7 +78,7 @@ MONTHS = [
     ("июл", "jul", "шілде", "теке"), ("авг", "aug", "тамыз", "баш оона"), ("сен", "sep", "қыркүйек", "аяк оона"),
     ("окт", "oct", "қазан", "тогуздун"), ("ноя", "nov", "қараша", "жетинин"), ("дек", "dec", "желтоқсан", "бештин"),
 ]
-NOW = ("настоя", "сейчас", "н.в", "н. в", "present", "қазір", "азыр", "учур")
+NOW = ("наст", "сейчас", "н.в", "н. в", "present", "қазір", "азыр", "учур")
 
 
 def post(url, body, content_type, timeout=900):
@@ -112,15 +124,44 @@ def wait_ready(limit=180):
         sys.exit(f"Ollama не отвечает по адресу {OLLAMA}. Запустите её: ollama serve")
 
 
+def old_word(data):
+    """Старый Word (.doc) -> содержимое DOCX. Docling такой формат не открывает, поэтому сначала его читает LibreOffice."""
+    if data.startswith(b"PK"):
+        return data  # внутри обычный DOCX, просто с другим расширением
+    if not data.startswith((b"\xd0\xcf\x11\xe0", b"{\\rtf")):  # сайты вакансий отдают под именем .doc и RTF
+        sys.exit("Файл .doc повреждён или это не документ Word.")
+    office = shutil.which("soffice") or shutil.which("libreoffice")
+    if not office:
+        sys.exit("Для файлов .doc нужен LibreOffice. Установите его или сохраните резюме как DOCX.")
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        (folder / "resume.doc").write_bytes(data)
+        # Адрес прокси никуда не ведёт: если в документе есть ссылка на внешнюю картинку, LibreOffice её не загрузит
+        env = {**os.environ, "HOME": str(folder), **dict.fromkeys(("http_proxy", "https_proxy"), "http://127.0.0.1:9")}
+        try:
+            subprocess.run([office, f"-env:UserInstallation={(folder / 'profile').as_uri()}", "--headless",
+                            f"--infilter={'Rich Text Format' if data[:1] == b'{' else 'MS Word 97'}", "--convert-to", "docx",
+                            "--outdir", str(folder), str(folder / "resume.doc")], env=env, capture_output=True, timeout=90)
+        except subprocess.TimeoutExpired:
+            sys.exit("LibreOffice не открыл файл .doc за 90 с. Сохраните резюме как DOCX.")
+        result = folder / "resume.docx"
+        if not result.exists():
+            sys.exit("Не получилось открыть файл .doc. Возможно, он защищён паролем. Сохраните резюме как DOCX.")
+        return result.read_bytes()
+
+
 def read_file(path):
     """Файл -> Markdown через Docling."""
+    data, suffix = path.read_bytes(), path.suffix.lower()
+    if suffix == ".doc":
+        data, suffix = old_word(data), ".docx"
     b = uuid.uuid4().hex
     body = (f'--{b}\r\nContent-Disposition: form-data; name="to_formats"\r\n\r\nmd\r\n'
             # Распознавание сканов: Tesseract с русским, казахским, кыргызским и английским
             f'--{b}\r\nContent-Disposition: form-data; name="ocr_preset"\r\n\r\ntesseract\r\n'
             + "".join(f'--{b}\r\nContent-Disposition: form-data; name="ocr_lang"\r\n\r\n{x}\r\n' for x in ("iso:ru", "iso:kk", "iso:ky", "iso:en"))
-            + f'--{b}\r\nContent-Disposition: form-data; name="files"; filename="resume{path.suffix}"\r\n'
-            "Content-Type: application/octet-stream\r\n\r\n").encode() + path.read_bytes() + f"\r\n--{b}--\r\n".encode()
+            + f'--{b}\r\nContent-Disposition: form-data; name="files"; filename="resume{suffix}"\r\n'
+            "Content-Type: application/octet-stream\r\n\r\n").encode() + data + f"\r\n--{b}--\r\n".encode()
     r = post(f"{DOCLING}/v1/convert/file", body, f"multipart/form-data; boundary={b}")
     md = (r.get("document") or {}).get("md_content")
     if not md:
@@ -128,12 +169,33 @@ def read_file(path):
     return md
 
 
+# Ссылки, которые сайт вакансий вставляет сам: поиск по компании или вузу, адрес самого резюме
+SITE_LINK = r"https?://(?:(?:[\w-]+\.)*(?:superjob|hh|headhunter|rabota|zarplata|jooble|indeed)\.\w+(?=[/?)\s]|$)|[^\s)]*(?:/search|[?&](?:keywords?|query|search)))[^\s)]*"
+
+
+def tidy(md):
+    """Убирает следы разметки: «&amp;», «\\_», служебные ссылки сайта вакансий, подпись сайта с образцами,
+    жирные подписи полей («**Организация:** Газпром») и перенос строки внутри периода работы."""
+    md = re.sub(r"\\([_*#])", r"\1", html.unescape(md)).replace("\xa0", " ")
+    md = re.sub(r"^\*\*([^*:\n]{2,60}):\s*\*\*[ \t]*", r"\1: ", md, flags=re.M)
+    md = re.sub(r"^\W*(?:пример|образец|шаблон) резюме\b.*https?://.*$", "", md, flags=re.I | re.M)
+    md = re.sub(rf"\[([^\]]*)\]\({SITE_LINK}\)", r"\1", md)
+    md = re.sub(SITE_LINK, "", md)
+    return re.sub(r"((?:19|20)\d\d)\s*([-–—])\s*\n\s*(?=(?:[^\W\d]+\.?\s+|\d\d[./])?(?:19|20)\d\d|(?:по )?наст|сейчас|present)", r"\1 \2 ", md, flags=re.I)
+
+
 def split_bullets(md):
-    """Docling иногда оставляет пункты списка внутри строки: «03.2011 - 12.2017 · Начислял...»."""
+    """Docling иногда оставляет пункты списка внутри строки: «03.2011 - 12.2017 · Начислял...», склеивает соседние
+    места работы, а сам значок списка читает как лишнюю букву: «Проверял сметы. е»."""
+    junk = r"(?:[®©¢°*\"“”„]|[eе])"
     out = []
     for line in md.splitlines():
         if not line.startswith(("|", "#")):
+            line = re.sub(rf"(?<=[.!?;])(?:\s+{junk})+$", "", line)
+            line = re.sub(rf"^(\s*[-*•]\s+)(?:{junk}\s+)+(?=[^\W\d_])", r"\1", line)
             line = re.sub(r"\s+[·•▪●]\s+", "\n- ", line)
+            line = re.sub(r"(?<=;)\s+[-–—]\s+", "\n- ", line)
+            line = re.sub(r"(?<=[.!?])\s+(?=(?:\d\d[./])?(?:19|20)\d\d\s*[-–—]\s*(?:(?:\d\d[./])?(?:19|20)\d\d|наст|сейчас|present))", "\n", line)
         out.append(line)
     return "\n".join(out)
 
@@ -150,21 +212,50 @@ def split_contacts(md):
     return "\n".join(out)
 
 
-ABOUT_HEAD = re.compile(r"^#+\s*(о себе|обо мне|мен туралы|өзім туралы|мен жөнүндө|өзүм жөнүндө|about( me)?|summary)\W*$", re.I)
+ABOUT_HEAD = re.compile(r"((коротко |кратко |немного )?(о себе|обо мне)|кто я|профиль|мен туралы|өзім туралы|мен жөнүндө|өзүм жөнүндө|about( me)?|profile|summary)", re.I)
+WORK_HEAD = re.compile(r"(опыт( работы)?|места работы|где работал\w*|трудов\w+ \w+|(еңбек|жұмыс) (тәжірибесі|өтілі)|(эмгек|иш) тажрыйбасы|(work |professional )?experience|employment( history)?)", re.I)
+OTHER_HEAD = re.compile(
+    r"((ключевые |профессиональные |технические )?навыки|умения|что умею|образование|курсы|сертификаты|(знание |иностранные )?языки?|контакты"
+    r"|контактная информация|личные данные|рекомендации|портфолио|ссылки|проекты|хобби|интересы|увлечения|дополнительн\w+( \w+)?"
+    r"|(кәсіби )?дағдылар(ы|ым)?|білімі?|тілдер|байланыс|ұсыныстар|(кесиптик )?көндүмдөр(ү|үм)?|билими?|тилдер|байланыш|сунуштар"
+    r"|(key |technical )?skills|education|languages|contacts?|references|portfolio|links|projects|hobbies|interests)", re.I)
+QUALITIES_HEAD = re.compile(r"(мои )?(личные|личностные) качества", re.I)
 DUTIES_HEAD = re.compile(r"обязанност|достижени|міндет|милдет", re.I)
 
 
+def is_vacancy(md):
+    """Вакансия вместо резюме: есть и раздел «Требования», и раздел «Условия»."""
+    heads = {re.sub(r"^[\W_]+|[\W_]+$", "", x).lower() for x in md.splitlines() if x.startswith("#") or x.rstrip(" *").endswith(":")}
+    return bool(heads & {"требования", "мы ожидаем", "требования к кандидату"}) and bool(heads & {"условия", "мы предлагаем", "условия работы", "что мы предлагаем"})
+
+
+def heading(line):
+    """Текст заголовка или None. Заголовок бывает и без стиля: просто жирная строка или «НАВЫКИ» на отдельной строке."""
+    line = line.strip()
+    plain = re.sub(r"^[\W_]+|[\W_]+$", "", line)
+    known = any(x.fullmatch(plain) for x in (ABOUT_HEAD, QUALITIES_HEAD, WORK_HEAD, OTHER_HEAD))
+    return plain if line.startswith("#") or (known and not re.match(r"[-*•]\s|\|", line)) else None
+
+
 def find_about(md):
-    """Текст под заголовком «О себе» или None, если такого заголовка нет."""
+    """Текст под заголовком «О себе», а если его нет, под «Личными качествами». None, если нет обоих."""
+    return section(md, ABOUT_HEAD) or section(md, QUALITIES_HEAD)
+
+
+def section(md, title):
+    """Текст под заголовком."""
     lines = md.splitlines()
     for i, line in enumerate(lines):
-        if ABOUT_HEAD.match(line.strip()):
+        if title.fullmatch(heading(line) or ""):
             body = []
             for x in lines[i + 1:]:
-                if x.startswith("#"):
+                if (head := heading(x)) is not None:
+                    if not body and re.match(r"дополнительн", head, re.I):
+                        continue  # «Обо мне», а под ним сразу «Дополнительные сведения:»
                     break
-                body.append(x.strip())
-            return "\n".join(x for x in body if x) or None
+                if x.strip() and not x.startswith("<!--"):  # «<!-- image -->» на месте фото
+                    body.append(x.strip())
+            return "\n".join(body) or None
     return None
 
 
@@ -205,15 +296,67 @@ def find_duties(md, jobs):
     result = []
     for n, (_, last) in enumerate(heads):
         stop = heads[n + 1][0] if n + 1 < len(heads) else len(lines)
-        body = []
+        body, listed = [], False
         for x in lines[last + 1:stop]:
-            if DUTIES_HEAD.search(x) and (x.startswith("#") or x.endswith(":")):
+            if x.startswith("<!--"):
                 continue
-            if x.startswith("#"):
+            if DUTIES_HEAD.search(x) and (x.startswith("#") or x.endswith(":")):
+                if not listed:  # до слова «Обязанности:» стояли компания и рассказ о ней
+                    body.clear()
+                continue
+            if heading(x) is not None:
                 break
-            body.append(re.sub(r"^(?:[-*•·¢“\".+]\s+)+", "", x))
+            listed = listed or bool(re.match(r"[-*•]\s", x))
+            x = re.sub(r"^(?:[-*•·¢“\".+]\s+)+", "", x)
+            body.append(re.sub(r"\s+[®©¢°\"“”]$", "", x))  # так Docling иногда читает значок списка
+        rest = plain[last]
+        for name in (norm(jobs[n]["company"]), norm(jobs[n]["position"])):
+            rest = rest.replace(name, "", 1) if name else rest
+        if not body and len(re.findall(r"[^\W\d]{3,}", rest)) > 5:
+            return None  # обязанности склеились с шапкой, отделить их может только модель
         result.append(body)
     return result
+
+
+FOLD = str.maketrans("әғқңөұүһі", "агкноууhи")
+
+
+def as_written(md, value):
+    """Модель иногда упрощает буквы: «Гүлназ» превращает в «Гулназ». Возвращаем написание из резюме."""
+    if not value or value.lower() in md.lower():
+        return value
+    folded, target = md.lower().translate(FOLD), value.lower().translate(FOLD)  # длина строки при замене не меняется
+    seen = {md[m.start():m.end()] for m in re.finditer(rf"(?<!\w){re.escape(target)}(?!\w)", folded)}
+    return seen.pop() if len(seen) == 1 else value
+
+
+def in_resume(md, value):
+    """Есть ли значение в резюме. Окончания могут отличаться: «живу в Токмоке» -> «Токмок».
+    Пустое поле лучше выдуманного: модель может вписать имя или город, которых в файле нет."""
+    folded = norm(md).translate(FOLD)
+    return all(re.search(rf"\b{re.escape(w[:max(3, len(w) - 2)])}", folded) for w in norm(value).translate(FOLD).split())
+
+
+def fix_period(md, job):
+    """Начало и конец работы так, как они записаны в резюме."""
+    for k in ("start", "end"):  # «сентябрь 2 016» -> «сентябрь 2016»
+        job[k] = re.sub(r"\b(?:1 ?9|2 ?0) ?\d ?\d\b", lambda m: m[0].replace(" ", ""), job[k]) if job[k] else job[k]
+    job["end"] = full_end(md, job["start"], job["end"])
+    job["start"], job["end"] = true_month(md, job["start"]), true_month(md, job["end"])
+
+
+def full_end(md, start, end):
+    """Модель иногда теряет год окончания: «Март » вместо «Март 2020». Берём его из записи периода в резюме."""
+    if not start or not end or month(end) or any(n in end.lower() for n in NOW):
+        return end
+    m = re.search(re.escape(start.strip()) + r"\s*[-–—]\s*((?:[^\W\d]+\.?\s+|\d\d[./])?(?:19|20)\d\d)", md, re.I)
+    return m[1] if m else end
+
+
+def without_city(company):
+    """«Ак-Булут Карго, Балыкчы» -> «Ак-Булут Карго»."""
+    m = re.fullmatch(r"(.+?),\s+([^\W\d_a-z][^\W\d_]+(?:[- ][^\W\d_]+)?)", company or "")
+    return m[1] if m and "»" not in m[2] and m[1].count("«") == m[1].count("»") and not re.match(r"(inc|ltd|llc|llp|co|corp)\b", m[2], re.I) else company
 
 
 def full_company(md, company, position):
@@ -221,34 +364,88 @@ def full_company(md, company, position):
     name = norm(company)
     if not name:
         return company
-    for line in md.splitlines():
-        if re.match(r"\s*[-*•]\s", line) or name not in norm(line):
+    # делим по запятым вне кавычек, вертикальным чертам и тире с пробелами
+    parts = [re.sub(r"^(организация|компания|место работы|работодатель|company|employer):\s*", "", part.strip(" #*"), flags=re.I) for line in md.splitlines() if not re.match(r"\s*[-*•]\s", line) and name in norm(line)
+             for part in re.split(r",(?![^«]*»)|\||\s[–—-]\s", line)]
+    if any(norm(part) == name for part in parts):
+        return company
+    for part in parts:
+        if name not in norm(part) or (position and norm(position) in norm(part)):
             continue
-        # делим по запятым вне кавычек, вертикальным чертам и тире с пробелами
-        for part in re.split(r",(?![^«]*»)|\||\s[–—-]\s", line):
-            part = part.strip(" #*")
-            extra = norm(part).replace(name, "", 1).split() if name in norm(part) else None
-            if extra and len(extra) <= 3 and not re.search(r"\d", " ".join(extra)) \
-                    and not (position and norm(position) in norm(part)):
-                return part
+        extra = norm(part).replace(name, "", 1).split()
+        if len(extra) <= 3 and not re.search(r"\d", " ".join(extra)):
+            return part
     return company
 
 
+SKILLS_HEAD = re.compile(r"^[\W_]*[\w ]{0,25}(навык|уме[юн]|компетенц|инструмент|технологи|стек|skills|tools|дағды|көндүм)\w*[\w ,/]{0,25}\W*(\||:|$)|\b(навыки|умею):", re.I | re.M)
+PHRASE = re.compile(r"\b(могу|люблю|осваиваю|разбираюсь|стремлюсь)\b", re.I)  # «легко могу разобраться в любом приложении» не навык
+KIN = re.compile(r"\b(доч|сын|дет[иея]|реб[её]н|супруг|жен[аыу]\b|мужа?\b|от(ец|ца)\b|мат(ь|ери)\b|брат|сестр|бала|ұлы?м?\b|қыз|кыз|уул|жұбай|жубай|күйеу|son\b|daughter|child|wife|husband|spouse)", re.I)
+LINK = re.compile(r"(?:https?://|(?<![@\w./-])(?:[\w-]+\.)*(?:github|gitlab|behance|linkedin|dribbble)\.\w+/)[^\s)>\]|]+", re.I)
+
+
 def find_simple(md):
-    """Поля, которые код находит надёжнее и быстрее модели."""
-    found = {}
-    if m := re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", md):
-        found["email"] = m[0]
-    if m := re.search(r"\+\d[\d ()-]{8,}\d", md):
-        found["phone"] = m[0]
-    if links := re.findall(r"https?://[^\s)>\]|]+", md):
-        found["portfolio_links"] = list(dict.fromkeys(x.rstrip(".,;") for x in links))
+    """Поля, которые код находит надёжнее и быстрее модели, и поля, в которых он сомневается.
+
+    Код узнаёт почту по виду, но не знает, чья она. Если вариантов несколько, выбирает модель: она видит, что рядом написано.
+    """
+    found, doubt = {}, set()
+    emails = list(dict.fromkeys(x.lower() for x in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", md)))
+    if len(emails) > 1:
+        doubt.add("email")
+    elif emails:
+        found["email"] = re.search(re.escape(emails[0]), md, re.I)[0]
+
+    phones = {}
+    for x in re.findall(r"(?<![\w.,/-])(?:\+\d|\(?0|8)[\d ()-]{7,}\d", md):
+        digits = re.sub(r"\D", "", x)
+        if x[0] == "+" and len(digits) >= 10 or len(digits) == (11 if digits[0] == "8" else 10):
+            phones.setdefault(digits[-9:], x)  # +7 700… и 8 700… один и тот же номер
+    if len(phones) > 1:
+        doubt.add("phone")
+    elif phones and (one := next(iter(phones.values())))[0] == "+":
+        found["phone"] = one
+
+    links, at_work = [], False
     for line in md.splitlines():
-        m = re.search(r"(?:рожд|туған|туулган|birth)\w*[^\d]*(.+)", line, re.I)
-        if m and birth(m[1]):
-            found["birth_date"] = m[1].strip()
-            break
-    return found
+        if head := heading(line):
+            at_work = bool(WORK_HEAD.fullmatch(head)) or at_work and not (ABOUT_HEAD.fullmatch(head) or OTHER_HEAD.fullmatch(head))
+        for x in LINK.findall(line):
+            links.append(x.rstrip(".,;"))
+            if at_work:  # скорее всего, это сайт работодателя
+                doubt.add("portfolio_links")
+    if links and "portfolio_links" not in doubt:
+        found["portfolio_links"] = list(dict.fromkeys(links))
+
+    births = {}
+    for line in md.splitlines():
+        m = re.search(r"(?:рожд|родил|туған|туулган|birth|\bborn)\w*[^\d]*(.*)", line, re.I)
+        if not m or not (day := birth(m[1]) or birth(line)):
+            continue
+        if KIN.search(line):
+            doubt.add("birth_date")
+        else:
+            births.setdefault(day, m[1].strip() if birth(m[1]) else line.strip())
+    if len(births) == 1:
+        doubt.discard("birth_date")
+        found["birth_date"] = next(iter(births.values()))
+    elif births:
+        doubt.add("birth_date")
+    return found, doubt
+
+
+def true_month(md, value):
+    """Модель иногда пересказывает дату и путает месяц: «2015 жылғы тамыз» превращает в «2015.07».
+    Если такой записи в резюме нет, а месяц с этим годом там один, берём его."""
+    year = re.search(r"(?:19|20)\d\d", value or "")
+    if not year or norm(value) in norm(md):
+        return value
+    seen = {}
+    for pattern in (rf"\d{{1,2}}[./]{year[0]}", rf"[^\W\d]+\.?\s+{year[0]}", rf"{year[0]}(?:\s*-?\s*(?:жыл\w*|ж\.|г\.))?\s*[^\W\d]+"):
+        for x in re.findall(pattern, md):
+            if ym := month(x):
+                seen.setdefault(ym, x)
+    return next(iter(seen.values())) if len(seen) == 1 else value
 
 
 def partial_json(text):
@@ -299,11 +496,11 @@ def post_stream(url, body, on_text):
     sys.exit("Ollama оборвала ответ.")
 
 
-def ask_model(md, model, threads=None, skip=(), about=False, duties=False, on_partial=None):
+def ask_model(md, model, threads=None, skip=(), about=False, duties=False, on_partial=None, doubt=()):
     options = {"temperature": 0, "num_ctx": 8192, "num_predict": 4096}
     if threads:
         options["num_thread"] = threads
-    prompt = PROMPT + (ABOUT_RULE if about else "") + (DUTIES_RULE if duties else "")
+    prompt = PROMPT + (ABOUT_RULE if about else "") + (DUTIES_RULE if duties else "") + "".join(v for k, v in DOUBT_RULES.items() if k in doubt)
     body = json.dumps({
         "model": model, "stream": bool(on_partial), "think": False, "format": schema(skip, about, duties),
         "options": options,
@@ -381,6 +578,8 @@ def same(a, b):
 
 def score(got, exp):
     """Список (поле, верно ли, получено, ожидалось)."""
+    if norm(got["country"]) in ("российская федерация", "рф"):  # в списке AKRONTA это «Россия», страница заменит сама
+        got = {**got, "country": "Россия"}
     rows = [(k, same(got[k], exp[k]), got[k], exp[k]) for k in
             ("first_name", "last_name", "birth_date", "country", "city", "phone", "email", "title", "about", "no_experience")]
     for k in ("skills", "portfolio_links"):
@@ -388,12 +587,15 @@ def score(got, exp):
             hit = any(same(e, g) for g in got[k])
             rows.append((k, hit, e if hit else None, e))
         rows += [(k + " (лишнее)", False, g, None) for g in got[k] if not any(same(e, g) for e in exp[k])]
+    def tongue(x):  # «Кыргыз тили» и «Кыргыз» — одно и то же, в форме это один пункт списка
+        return re.sub(r"\s+(язык|тілі|тили|language)$", "", x["language"].strip().lower())
+
     for e in exp["languages"]:
-        g = next((g for g in got["languages"] if same(g["language"], e["language"])), None)
+        g = next((g for g in got["languages"] if tongue(g) == tongue(e)), None)
         rows.append(("language", g is not None, g and g["language"], e["language"]))
         rows.append((f"level: {e['language']}", g is not None and g["level"] == e["level"], g and g["level"], e["level"]))
     rows += [("language (лишнее)", False, g["language"], None) for g in got["languages"]
-             if not any(same(e["language"], g["language"]) for e in exp["languages"])]
+             if not any(tongue(e) == tongue(g) for e in exp["languages"])]
     for i, e in enumerate(exp["experience"]):
         g = got["experience"][i] if i < len(got["experience"]) else {}
         rows += [(f"работа {i + 1}: {k}", k in g and same(g[k], e[k]), g.get(k), e[k])
@@ -419,9 +621,14 @@ def process(path, model=MODEL, threads=None, expected=None, out=Path("results"),
     t0 = time.perf_counter()
     md = read_file(path)
     t1 = time.perf_counter()
-    text = split_contacts(split_bullets(md))
-    simple, about = find_simple(text), find_about(text)
-    table = any(x.lstrip().startswith("|") for x in text.splitlines())
+    md_clean = tidy(md)
+    text = split_contacts(split_bullets(md_clean))
+    if is_vacancy(text):
+        sys.exit("Похоже, это вакансия, а не резюме.")
+    (simple, doubt), about = find_simple(text), find_about(text)
+    if not SKILLS_HEAD.search(text):
+        doubt.add("skills")
+    table = any(x.lstrip().startswith("|") for x in md_clean.splitlines())  # по исходному тексту: в строке контактов тоже бывают черты
     on_partial = None
     if notify:
         ready = {**simple, "about": about}
@@ -433,10 +640,14 @@ def process(path, model=MODEL, threads=None, expected=None, out=Path("results"),
             if now != shown[0]:
                 shown[0] = now
                 notify(now)
-    raw, r = ask_model(text, model, threads, skip=simple, about=about is None, duties=table, on_partial=on_partial)
+    raw, r = ask_model(text, model, threads, skip=simple, about=about is None, duties=table, on_partial=on_partial, doubt=doubt)
     raw.update(simple)
     raw.setdefault("about", about)
+    if about is None and raw["about"] and re.search(r"@|\+?\d[\d ()-]{8,}\d", raw["about"]):
+        raw["about"] = None  # раздела «О себе» нет, и модель переписала в него всё резюме вместе с контактами
     retry, first = False, None
+    for job in raw["experience"]:
+        fix_period(text, job)
     if not table:
         duties = find_duties(text, raw["experience"])
         if duties is None:  # шапки мест работы не нашлись, обязанности перепишет модель
@@ -450,7 +661,19 @@ def process(path, model=MODEL, threads=None, expected=None, out=Path("results"),
         else:
             for job, d in zip(raw["experience"], duties):
                 job["duties"] = d
+    for key in ("first_name", "last_name", "country", "city", "title"):
+        raw[key] = as_written(text, raw[key]) if in_resume(text, raw[key]) else None
+    if raw["email"] and raw["email"].lower() not in text.lower():
+        raw["email"] = None
+    digits = re.sub(r"\D", "", raw["phone"] or "")
+    if len(digits) < 9 or digits[-9:] not in re.sub(r"\D", "", text):  # короче бывает у заглушки «+7 (ХХХ) ХХХ-ХХ-ХХ»
+        raw["phone"] = None
+    raw["skills"] = [as_written(text, x) for line in raw["skills"] for x in re.split(r",\s+(?![^(]*\))", line) if x and not PHRASE.search(x)]
+    # Модель может собрать адрес из ника: «LinkedIn: @ivan» -> «https://linkedin.com/in/ivan». Такой ссылки в файле нет
+    raw["portfolio_links"] = [x for x in raw["portfolio_links"] if re.sub(r"^(https?://)?(www\.)?|/$", "", x.lower()) in text.lower()]
     for job in raw["experience"]:
+        job["company"], job["position"] = as_written(text, without_city(job["company"])), as_written(text, job["position"])
+        fix_period(text, job)
         job["company"] = full_company(text, job["company"], job["position"])
     t2 = time.perf_counter()
     fields = normalize(raw)
@@ -471,7 +694,7 @@ def process(path, model=MODEL, threads=None, expected=None, out=Path("results"),
                            "errors": [{"field": f, "got": g, "expected": e} for f, good, g, e in rows if not good]}
     if out is None:
         return report
-    out.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     name = path.stem + "." + re.sub(r"[^\w.-]", "_", model)
     (out / f"{name}.md").write_text(md, encoding="utf-8")
     (out / f"{name}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

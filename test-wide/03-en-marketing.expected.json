@@ -1,0 +1,53 @@
+{
+  "first_name": "Aida",
+  "last_name": "Bekova",
+  "birth_date": null,
+  "country": "Kazakhstan",
+  "city": "Almaty",
+  "phone": "+77000030303",
+  "email": "aida.bekova@example.com",
+  "title": "Marketing Manager",
+  "about": "Marketing manager with eight years in retail and fintech. I plan campaigns, manage budgets and turn customer data into clear decisions.",
+  "skills": [
+    "Google Analytics",
+    "SQL",
+    "Brand strategy",
+    "Copywriting"
+  ],
+  "languages": [
+    {
+      "language": "Kazakh",
+      "level": null
+    },
+    {
+      "language": "Russian",
+      "level": "C1"
+    },
+    {
+      "language": "English",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [
+    "linkedin.com/in/aida-test-example"
+  ],
+  "experience": [
+    {
+      "start": "2021-03",
+      "end": null,
+      "current": true,
+      "company": "Altyn Pay LLP",
+      "position": "Marketing Manager",
+      "duties": "Lead a team of five and a yearly budget of 300,000 USD.\nRaised the share of returning customers from 24% to 37%."
+    },
+    {
+      "start": "2017-06",
+      "end": "2021-02",
+      "current": false,
+      "company": "Steppe Retail Group",
+      "position": "Marketing Specialist",
+      "duties": "Launched the loyalty programme in 40 stores.\nRan weekly email campaigns."
+    }
+  ],
+  "no_experience": false
+}

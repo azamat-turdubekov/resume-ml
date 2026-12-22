@@ -1,0 +1,38 @@
+{
+  "first_name": "Нурлан",
+  "last_name": "Асанов",
+  "birth_date": "1986-08-21",
+  "country": "Кыргызстан",
+  "city": "Бишкек",
+  "phone": "+996555000222",
+  "email": "nurlan.asanov@example.com",
+  "title": "Главный бухгалтер",
+  "about": "Веду бухгалтерию торговых компаний двенадцать лет.",
+  "skills": [
+    "1С:Бухгалтерия",
+    "Excel",
+    "налоговый учёт"
+  ],
+  "languages": [
+    {
+      "language": "Кыргызский",
+      "level": null
+    },
+    {
+      "language": "Русский",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2016-03",
+      "end": null,
+      "current": true,
+      "company": "ОсОО «Ала-Тоо Трейд»",
+      "position": "Главный бухгалтер",
+      "duties": "Готовлю налоговую и финансовую отчётность.\nРуковожу отделом из четырёх человек."
+    }
+  ],
+  "no_experience": false
+}

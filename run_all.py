@@ -4,6 +4,7 @@
     python run_all.py --model qwen3:8b
 
 Рядом с каждым резюме лежит <имя>.expected.json с правильными ответами.
+Если файл не должен разбираться, там текст ошибки: {"error": "..."}.
 """
 import argparse
 import json
@@ -38,14 +39,19 @@ def main():
     a = p.parse_args()
 
     extract.wait_ready()
-    files = sorted(x for x in a.dir.iterdir() if x.suffix.lower() in (".pdf", ".docx"))
-    reports, failed, by_lang, by_group = [], [], {}, {}
+    files = sorted(x for x in a.dir.iterdir() if x.suffix.lower() in (".pdf", ".doc", ".docx"))
+    reports, refused, failed, by_lang, by_group = [], [], [], {}, {}
     for n, f in enumerate(files, 1):
         print(f"[{n}/{len(files)}] {f.name}", flush=True)
         expected = f.with_name(f.stem + ".expected.json")
         try:
             r = extract.process(f, a.model, a.threads, expected, a.out)
         except (SystemExit, Exception) as e:
+            wanted = json.loads(expected.read_text(encoding="utf-8")).get("error") if expected.exists() else None
+            if wanted and str(e) == wanted:  # такой файл и не должен разбираться
+                print(f"  Верно отклонён: {e}", flush=True)
+                refused.append((f.name, wanted))
+                continue
             print(f"  Не получилось: {e}", flush=True)
             failed.append((f.name, str(e).splitlines()[0] if str(e) else type(e).__name__))
             continue
@@ -76,6 +82,8 @@ def main():
     lines += ["", "## Ошибки", ""]
     lines += [f"- {r['file']}, {e['field']}: получено `{e['got']}`, ожидалось `{e['expected']}`"
               for r in reports for e in r["score"]["errors"]] or ["Нет."]
+    if refused:
+        lines += ["", "## Верно отклонены", ""] + [f"- {f}: {e}" for f, e in refused]
     if failed:
         lines += ["", "## Не обработаны", ""] + [f"- {f}: {e}" for f, e in failed]
     path = a.out / ("summary." + re.sub(r"[^\w.-]", "_", a.model) + ".md")

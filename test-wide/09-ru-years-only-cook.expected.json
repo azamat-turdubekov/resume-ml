@@ -1,0 +1,59 @@
+{
+  "first_name": "Рустам",
+  "last_name": "Юлдашев",
+  "birth_date": "1987-10-04",
+  "country": "Кыргызстан",
+  "city": "Ош",
+  "phone": "+996555009009",
+  "email": "rustam.chef@example.com",
+  "title": "шеф-повар",
+  "about": "Готовлю узбекскую и европейскую кухню, умею запускать кухню с нуля.",
+  "skills": [
+    "узбекская кухня",
+    "европейская кухня",
+    "калькуляция блюд",
+    "управление персоналом"
+  ],
+  "languages": [
+    {
+      "language": "узбекский",
+      "level": null
+    },
+    {
+      "language": "русский",
+      "level": "C1"
+    },
+    {
+      "language": "кыргызский",
+      "level": "B1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": null,
+      "end": null,
+      "current": true,
+      "company": "Ресторан «Сулайман-Тоо»",
+      "position": "шеф-повар",
+      "duties": "Составляю меню и считаю себестоимость блюд."
+    },
+    {
+      "start": null,
+      "end": null,
+      "current": false,
+      "company": "Ресторан «Сулайман-Тоо»",
+      "position": "су-шеф",
+      "duties": "Отвечал за горячий цех."
+    },
+    {
+      "start": null,
+      "end": null,
+      "current": false,
+      "company": "Кафе «Нават»",
+      "position": "повар",
+      "duties": "Готовил плов и выпечку."
+    }
+  ],
+  "no_experience": false
+}

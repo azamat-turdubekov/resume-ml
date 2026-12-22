@@ -1,0 +1,38 @@
+{
+  "first_name": "Әсел",
+  "last_name": "Нұрланқызы",
+  "birth_date": "1993-09-12",
+  "country": "Қазақстан",
+  "city": "Шымкент",
+  "phone": "87000000777",
+  "email": "asel.test@example.com",
+  "title": "Мейірбике",
+  "about": "Қабылдау бөлімінде тоғыз жыл жұмыс істеймін, науқастарға мұқият қараймын.",
+  "skills": [
+    "Екпе салу",
+    "алғашқы көмек",
+    "құжат жүргізу"
+  ],
+  "languages": [
+    {
+      "language": "Қазақ тілі",
+      "level": null
+    },
+    {
+      "language": "Орыс тілі",
+      "level": "B2"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2015-08",
+      "end": null,
+      "current": true,
+      "company": "«Шипа» емханасы",
+      "position": "Мейірбике",
+      "duties": "Науқастарды қабылдаймын.\nДәрігердің тағайындауларын орындаймын."
+    }
+  ],
+  "no_experience": false
+}

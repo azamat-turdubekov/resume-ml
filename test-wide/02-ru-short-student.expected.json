@@ -1,0 +1,29 @@
+{
+  "first_name": "Полина",
+  "last_name": "Ткаченко",
+  "birth_date": null,
+  "country": null,
+  "city": "Бишкек",
+  "phone": "+996555002002",
+  "email": "polina.t@example.com",
+  "title": "бариста или официант",
+  "about": null,
+  "skills": [
+    "общаться с гостями",
+    "считать на кассе",
+    "быстро учиться"
+  ],
+  "languages": [
+    {
+      "language": "русский",
+      "level": null
+    },
+    {
+      "language": "английский",
+      "level": "A2"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [],
+  "no_experience": true
+}
