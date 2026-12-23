@@ -1,0 +1,30 @@
+{
+  "first_name": "Азамат",
+  "last_name": "Бекташев",
+  "birth_date": "1991-03-12",
+  "country": "Кыргызстан",
+  "city": "Нарын",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "Айдоочу",
+  "about": "Он жылдан бери айдоочу болуп иштейм.",
+  "skills": [],
+  "languages": [
+    {
+      "language": "Орус",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "«Жол Тест» ЖЧК",
+      "position": "Айдоочу",
+      "duties": "Жүк ташыйм.\nУнаанын майын алмаштырам."
+    }
+  ],
+  "no_experience": false
+}

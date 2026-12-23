@@ -1,0 +1,39 @@
+{
+  "first_name": "Айпери",
+  "last_name": "Асанова",
+  "birth_date": "1991-03-12",
+  "country": "Кыргызстан",
+  "city": "Бишкек",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "Frontend иштеп чыгуучу",
+  "about": "Беш жылдан бери веб-баракчаларды жасайм.",
+  "skills": [
+    "JavaScript",
+    "TypeScript",
+    "Vue.js",
+    "Nuxt",
+    "HTML",
+    "SASS",
+    "GraphQL",
+    "Webpack"
+  ],
+  "languages": [
+    {
+      "language": "Орус",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "«Веб Тест» ЖЧК",
+      "position": "Frontend иштеп чыгуучу",
+      "duties": "Интернет-дүкөндүн барактарын Vue.js менен жазам.\nGraphQL аркылуу маалымат алам.\nWebpack жөндөөлөрүн жаңырттым."
+    }
+  ],
+  "no_experience": false
+}

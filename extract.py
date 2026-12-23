@@ -20,6 +20,8 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+import tech
+
 DOCLING = os.environ.get("DOCLING_URL", "http://127.0.0.1:5001")
 OLLAMA = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 MODEL = "qwen3:4b-instruct-2507-q4_K_M"
@@ -337,6 +339,30 @@ def in_resume(md, value):
     return all(re.search(rf"\b{re.escape(w[:max(3, len(w) - 2)])}", folded) for w in norm(value).translate(FOLD).split())
 
 
+COUNTRY = re.compile(r"\b(?:Кыргызстан|Киргизия|Кыргызская Республика|Кыргыз Республикасы|Kyrgyzstan|Kyrgyz Republic|Казахстан|Қазақстан|Казакстан|Kazakhstan"
+                     r"|Россия|Российская Федерация|РФ|Russia|Russian Federation|Узбекистан|Өзбекстан|Uzbekistan|Таджикистан|Tajikistan|Беларусь|Belarus|Турция|Turkey)\b", re.I)
+
+
+# Модель переводит места из английских резюме на русский: «Based in Bishkek» -> «Бишкек»
+ENGLISH = dict(x.split("=") for x in ("Кыргызстан=Kyrgyzstan|Казахстан=Kazakhstan|Россия=Russia|Узбекистан=Uzbekistan|Таджикистан=Tajikistan|Беларусь=Belarus|Турция=Turkey"
+               "|Бишкек=Bishkek|Ош=Osh|Каракол=Karakol|Джалал-Абад=Jalal-Abad|Токмок=Tokmok|Нарын=Naryn|Талас=Talas|Баткен=Batken|Алматы=Almaty|Астана=Astana"
+               "|Шымкент=Shymkent|Караганда=Karaganda|Москва=Moscow|Санкт-Петербург=Saint Petersburg|Ташкент=Tashkent|Душанбе=Dushanbe|Минск=Minsk|Стамбул=Istanbul").split("|"))
+
+
+def find_place(md):
+    """Страна и город из короткой строки «Kyrgyzstan, Bishkek» или «г. Алматы, Казахстан». (None, None), если такой строки нет
+    или таких строк с разными местами несколько."""
+    places = set()
+    for line in md.splitlines():
+        line = re.sub(r"^[\W_]*(?:(?:адрес|город|локация|место \w+|проживание|address|location|city)\s*:\s*)?", "", line.strip(), flags=re.I)
+        if len(line.split()) > 6 or re.search(r"\d", line):
+            continue
+        parts = [re.sub(r"^(?:.*\s)?г\.\s*", "", x.strip(" .*_")) for x in re.split(r"[,|]", line) if x.strip(" .*_")]
+        if len(parts) == 2 and sum(bool(COUNTRY.fullmatch(x)) for x in parts) == 1:
+            places.add(tuple(sorted(parts, key=lambda x: not COUNTRY.fullmatch(x))))
+    return places.pop() if len(places) == 1 else (None, None)
+
+
 def fix_period(md, job):
     """Начало и конец работы так, как они записаны в резюме."""
     for k in ("start", "end"):  # «сентябрь 2 016» -> «сентябрь 2016»
@@ -379,9 +405,154 @@ def full_company(md, company, position):
 
 
 SKILLS_HEAD = re.compile(r"^[\W_]*[\w ]{0,25}(навык|уме[юн]|компетенц|инструмент|технологи|стек|skills|tools|дағды|көндүм)\w*[\w ,/]{0,25}\W*(\||:|$)|\b(навыки|умею):", re.I | re.M)
-PHRASE = re.compile(r"\b(могу|люблю|осваиваю|разбираюсь|стремлюсь)\b", re.I)  # «легко могу разобраться в любом приложении» не навык
 KIN = re.compile(r"\b(доч|сын|дет[иея]|реб[её]н|супруг|жен[аыу]\b|мужа?\b|от(ец|ца)\b|мат(ь|ери)\b|брат|сестр|бала|ұлы?м?\b|қыз|кыз|уул|жұбай|жубай|күйеу|son\b|daughter|child|wife|husband|spouse)", re.I)
 LINK = re.compile(r"(?:https?://|(?<![@\w./-])(?:[\w-]+\.)*(?:github|gitlab|behance|linkedin|dribbble)\.\w+/)[^\s)>\]|]+", re.I)
+
+
+# Заголовок раздела навыков состоит только из таких слов, и хотя бы одно из них главное: «Инструменты и навыки»
+SKILLS_WORDS = set("навыки умения компетенции инструменты технологии умею стек skills tools дағдылар дағдылары дағдыларым көндүмдөр көндүмдөрү көндүмдөрүм".split())
+SKILLS_EXTRA = set("ключевые профессиональные технические компьютерные основные практические мои что я и and технологий hard soft key technical professional кәсіби негізгі кесиптик негизги".split())
+CATEGORIES = re.compile(r"(?:\b[A-EА-Е][1E]?,\s+)+[A-EА-Е][1E]?\s+(?:категори|санат)|категори\w*\s+[A-EА-Е][1E]?(?:,\s+[A-EА-Е][1E]?)+\b")
+# «уверенное владение React» -> «React», «Умение работать в команде» -> «работать в команде»
+LEAD = re.compile(r"^(?:(?:уверенн|свободн|хорош|отличн|глубок|базов)\w+\s+|люблю\s+|умею\s+)*(?:опыт|знани[ея]|навыки?|владе\w+|умени[ея]|работ\w+|(?:офисный )?пакет|программы?|experience|knowledge|proficien\w+)"
+                  r"(?:\s+(?:работ\w+|программ\w*|офисн\w+|пакет\w*|с|со|в|на|with|of|in))*\s+", re.I)
+SKILL_LEVEL = re.compile(r"\s+[-–—]\s+.*(?:уров|продвинут|базов|уверенн|свободн|отличн|хорош|средн|advanced|basic|intermediate|expert).*$", re.I)
+NOT_SKILL = re.compile(r"\b(?:могу|люблю|осваиваю|разбираюсь|стремлюсь)\b|пользователь (?:пк|компьютера)|\bдруги[ех]\b", re.I)
+TONGUE = re.compile(r"[-*•\s]*(?:\w+[иы]й язык|(?:русс|англий|казах|кыргыз|киргиз|турец|немец)\w+)\b", re.I)
+
+
+def is_skills_title(line):
+    words = set(norm(line).split())
+    return bool(words & SKILLS_WORDS) and words <= SKILLS_WORDS | SKILLS_EXTRA
+
+
+def find_skills(md):
+    """Пункты раздела навыков или None, если раздела нет либо границы между навыками не видны: «Linux Bash Настройка сетей»."""
+    lines, body, inside, labelled = [x.strip() for x in md.splitlines()], [], False, False
+    for line in lines:
+        if not line or line.startswith("<!--"):
+            continue
+        cells = [x.strip() for x in line.strip("|").split("|")] if line.startswith("|") else []
+        label = re.match(r"([^:]{2,60}):(?:\s+(.*))?$", line) if not re.match(r"[-*•]\s", line) else None
+        if len(cells) == 2 and is_skills_title(cells[0]):
+            body.append(cells[1])
+        elif heading(line) is not None or (label and not label[2]):
+            inside = is_skills_title(heading(line) or label[1])
+            labelled = heading(line) is None
+        elif label and is_skills_title(label[1]):
+            body.append(label[2])
+            inside = False
+        elif label and inside and (labelled or OTHER_HEAD.fullmatch(label[1])):
+            inside = not labelled  # «Наличие прав: B» это уже другое поле, а «Базы данных: Redis» группа навыков
+        elif inside:
+            body.append(label[2] if label else line)
+    items = []
+    for line in dict.fromkeys(body):
+        if TONGUE.match(line):
+            continue  # «Английский язык - уровень B1» попадёт в языки
+        bullet, line = bool(re.match(r"(?:[-*•]|\d+[.)])\s", line)), re.sub(r"^(?:[-*•]\s+)?(?:\d+[.)]\s+)?", "", line)
+        parts = split_skills(line)
+        if len(parts) == 1 and not bullet and " " in line.strip():
+            return None
+        items += parts
+    return items or None
+
+
+def split_skills(line):
+    """Строка -> отдельные навыки. Запятые в скобках и в «B, C категориялары» не разделяют."""
+    line = CATEGORIES.sub(lambda m: m[0].replace(",", "\0"), line)
+    line = re.sub(r"\([^)]*\)", lambda m: re.sub(r"[,;]", "\0", m[0]), line)
+    line = re.sub(r"(?<=[\w+#)]),?\s+(?:и|and)\s+(?=[A-Z][\w+#]*(?:[\s,;.]|$))", ", ", line) if re.search(r"[A-Za-z0-9+#]\s+(?:и|and)\s+[A-Z]", line) else line
+    line = re.sub(r"(?<=[+#])\s+(?=[A-Z])", ", ", line)  # «C++, C# Visual Studio»
+    return [re.sub(r"^[^:,(]{2,40}:\s+", "", x.replace("\0", ",").strip()) for x in re.split(r";|,\s+(?!котор|чтобы)|(?<=[\w)])\.\s+(?=[^\W\d_a-zа-я])", line) if x.strip(" .,;\0")]
+
+
+TECH = {}  # написание в нижнем регистре -> название
+for entry in tech.NAMES.replace("\n", "|").split("|"):
+    title, _, others = entry.strip().partition("=")
+    for x in filter(None, [title, *others.split(",")]):
+        TECH[x.lower()] = title
+VENDOR = r"(?:(?:adobe|microsoft|ms|apache|atlassian)\s+)?"
+TECH_RE = re.compile(rf"(?<![\w.#+-])({VENDOR})(" + "|".join(re.escape(x) for x in sorted(TECH, key=len, reverse=True))
+                     + r")(?:\s?v?\d+(?:\.\d+)*)?(?![\w#+]|[-.][a-z])", re.I)
+# Не технология, хотя и написано латиницей
+GENERIC = re.compile(r"(?:crm|cms|erp|ui|ux|ui/ux|it|smm|seo|pr|hr|kpi|b2b|b2c|pmi|ielts|toefl|iso|soft skills|hard skills)", re.I)
+SOFT = re.compile(r"\b(?:communicat|team|leader|manag|strateg|problem|learn|think|creativ|respons|time|present|negotiat|copywrit|writing|organi[sz]|flexib|motivat|"
+                  r"detail|analytic|skills?|planning|sales|marketing|english|design|review|testing|development|support|other)\w*", re.I)
+# Разделы, где технология не значит навык: курс по Java ещё не опыт, а в рекомендациях речь о других людях
+NO_TECH_HEAD = re.compile(r"образован|курс|сертификат|язык|рекоменд|хобби|интерес|увлечен|контакт|білім|тіл|ұсыныс|билим|тил|сунуш|байлан"
+                          r"|education|course|certif|language|reference|hobb|interest|contact", re.I)
+
+
+def find_tech(text, story=False):
+    """Технологии по списку из tech.py. story: это рассказ об опыте, а не раздел навыков, поэтому проверка строже."""
+    found = []
+    for line in text.splitlines():
+        line = re.sub(r"\b[Сс](?=[#+])", "C", line)  # русская «С» в «С++»
+        cyrillic = re.search(r"[а-яёәғқңөұүһі]", line, re.I)
+        for m in TECH_RE.finditer(line):
+            name = TECH[m[2].lower()]
+            if story and (name in tech.SECTION_ONLY or name in tech.COMMON and (m[2] != name or not cyrillic)):
+                continue
+            found.append(name if re.match(VENDOR.rstrip("?"), name, re.I) else re.sub(r"\s+", " ", m[1]) + name)
+    return found
+
+
+def clean_skills(items, strict=False):
+    """Названия технологий и отдельно остальные пункты: «адаптивная вёрстка», «работа в команде».
+
+    strict: навыки выбрала модель, поэтому короткие сокращения не из списка («CMR») не берём.
+    """
+    good, phrases = [], []
+    for item in (x for line in items for x in split_skills(line)):
+        item = re.sub(r"\s+(?:и|және|жана)\s+(?:мног(?:их|о|ое|ие)\b|друг|др\b|т\.?\s?д|т\.?\s?п|прочее).*$", "", item, flags=re.I)
+        item = SKILL_LEVEL.sub("", item).strip(" .,;")
+        if CATEGORIES.search(item):  # «C» здесь категория прав, а не язык
+            phrases.append(item)
+            continue
+        if names := find_tech(item):
+            good += names
+            continue
+        rest = LEAD.sub("", item)
+        if not rest or NOT_SKILL.search(item):
+            continue
+        rest = re.sub(r"\s*\([^)]*\)", "", rest)
+        latin = re.search(r"[a-z]", rest, re.I) and not re.search(r"[а-яёәғқңөұүһі]", rest, re.I)
+        if latin and len(rest.split()) <= 4 and (" " not in rest or re.search(r"[A-Z\d]", rest)) and not GENERIC.fullmatch(rest) and not SOFT.search(rest):
+            if not (strict and re.fullmatch(r"[A-Z]{2,4}", rest)):
+                good.append(rest)  # технология, которой нет в списке
+        else:
+            phrases.append(item)
+    return unique_tech(good), list(dict.fromkeys(phrases))
+
+
+def unique_tech(names):
+    """Без повторов: HTML и HTML5, Office и Microsoft Office это одно и то же. Остаётся более полное название."""
+    kept = {}
+    for name in names:
+        key = name.lower()
+        if key in ("html5", "css3"):
+            key = key[:-1]
+        elif not key.endswith(" sql"):
+            key = re.sub(rf"^{VENDOR}", "", key)
+        if len(name) > len(kept.get(key, "")):
+            kept[key] = name
+    if any(k.startswith("1с:") for k in kept):
+        kept.pop("1с", None)
+    return list(kept.values())
+
+
+def tech_in_story(md, companies):
+    """Технологии из всего остального текста: «О себе», должностей и обязанностей."""
+    lines, skip = [], False
+    for line in md.splitlines():
+        if (head := heading(line)) is not None:
+            skip = bool(NO_TECH_HEAD.search(head))
+        if not skip and "@" not in line and not re.search(r"https?://|www\.", line):
+            for company in filter(None, companies):  # работа в Oracle не значит, что человек знает Oracle
+                line = line.replace(company, " ")
+            lines.append(line)
+    return find_tech("\n".join(lines), story=True)
 
 
 def find_simple(md):
@@ -625,13 +796,13 @@ def process(path, model=MODEL, threads=None, expected=None, out=Path("results"),
     text = split_contacts(split_bullets(md_clean))
     if is_vacancy(text):
         sys.exit("Похоже, это вакансия, а не резюме.")
-    (simple, doubt), about = find_simple(text), find_about(text)
+    (simple, doubt), about, skills = find_simple(text), find_about(text), find_skills(text)
     if not SKILLS_HEAD.search(text):
         doubt.add("skills")
     table = any(x.lstrip().startswith("|") for x in md_clean.splitlines())  # по исходному тексту: в строке контактов тоже бывают черты
     on_partial = None
     if notify:
-        ready = {**simple, "about": about}
+        ready = {**simple, "about": about, "skills": clean_skills(skills or [])[0]}
         shown = [fill_gaps(ready)]
         notify(shown[0])
 
@@ -661,16 +832,24 @@ def process(path, model=MODEL, threads=None, expected=None, out=Path("results"),
         else:
             for job, d in zip(raw["experience"], duties):
                 job["duties"] = d
+    for key in ("country", "city"):
+        english = ENGLISH.get(raw[key] or "")
+        if english and not in_resume(text, raw[key]) and re.search(rf"\b{english}\b", text):
+            raw[key] = english
     for key in ("first_name", "last_name", "country", "city", "title"):
         raw[key] = as_written(text, raw[key]) if in_resume(text, raw[key]) else None
+    # Модель может перевести «Kyrgyzstan, Bishkek» на русский или пропустить. Тогда берём место из строки резюме
+    country, city = find_place(text)
+    if country and not (raw["country"] and raw["city"]):
+        raw["country"], raw["city"] = country, raw["city"] or city
     if raw["email"] and raw["email"].lower() not in text.lower():
         raw["email"] = None
     digits = re.sub(r"\D", "", raw["phone"] or "")
     if len(digits) < 9 or digits[-9:] not in re.sub(r"\D", "", text):  # короче бывает у заглушки «+7 (ХХХ) ХХХ-ХХ-ХХ»
         raw["phone"] = None
-    raw["skills"] = [as_written(text, x) for line in raw["skills"] for x in re.split(r",\s+(?![^(]*\))", line) if x and not PHRASE.search(x)]
-    # Модель может собрать адрес из ника: «LinkedIn: @ivan» -> «https://linkedin.com/in/ivan». Такой ссылки в файле нет
-    raw["portfolio_links"] = [x for x in raw["portfolio_links"] if re.sub(r"^(https?://)?(www\.)?|/$", "", x.lower()) in text.lower()]
+    listed, raw["skill_phrases"] = clean_skills(skills) if skills else clean_skills(
+        [as_written(text, x) for x in raw["skills"] if any(in_resume(text, w) for w in x.split())], strict=True)
+    raw["skills"] = unique_tech(listed + tech_in_story(text, [job["company"] for job in raw["experience"]]))
     for job in raw["experience"]:
         job["company"], job["position"] = as_written(text, without_city(job["company"])), as_written(text, job["position"])
         fix_period(text, job)

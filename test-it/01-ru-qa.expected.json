@@ -1,0 +1,39 @@
+{
+  "first_name": "Нургуль",
+  "last_name": "Абдыева",
+  "birth_date": "1991-03-12",
+  "country": "Кыргызстан",
+  "city": "Бишкек",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "QA-инженер",
+  "about": "Спокойно работаю в команде и довожу дела до конца.",
+  "skills": [
+    "Postman",
+    "Swagger",
+    "Python",
+    "pytest",
+    "Selenium",
+    "Jira",
+    "TestRail",
+    "SQL"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "ОсОО «Тест Лаб»",
+      "position": "QA-инженер",
+      "duties": "Завожу ошибки в Jira и веду тест-кейсы в TestRail.\nПроверяю данные запросами SQL.\nУчаствую в планировании спринтов."
+    }
+  ],
+  "no_experience": false
+}

@@ -1,0 +1,40 @@
+{
+  "first_name": "Amina",
+  "last_name": "Sadykova",
+  "birth_date": "1991-03-12",
+  "country": "Kyrgyzstan",
+  "city": "Bishkek",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "Full-stack developer",
+  "about": "Full-stack developer who likes clear code and short release cycles.",
+  "skills": [
+    "React",
+    "Next.js",
+    "Tailwind CSS",
+    "Node.js",
+    "NestJS",
+    "MongoDB",
+    "TypeScript",
+    "AWS Lambda",
+    "GitHub Actions"
+  ],
+  "languages": [
+    {
+      "language": "Russian",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "Oracle Bridge Test LLC",
+      "position": "Full-stack developer",
+      "duties": "Built a booking platform in TypeScript.\nMoved image processing to AWS Lambda.\nSet up GitHub Actions to express deploy steps as code."
+    }
+  ],
+  "no_experience": false
+}

@@ -8,7 +8,7 @@ FROM ubuntu:24.04 AS app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 libreoffice-writer-nogui && rm -rf /var/lib/apt/lists/*
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
-COPY --chmod=644 app.py extract.py ./
+COPY --chmod=644 app.py extract.py tech.py ./
 COPY web ./web
 RUN chmod -R a+rX web
 USER nobody

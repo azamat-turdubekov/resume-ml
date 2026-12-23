@@ -8,11 +8,7 @@
   "email": "polina.t@example.com",
   "title": "бариста или официант",
   "about": null,
-  "skills": [
-    "общаться с гостями",
-    "считать на кассе",
-    "быстро учиться"
-  ],
+  "skills": [],
   "languages": [
     {
       "language": "русский",

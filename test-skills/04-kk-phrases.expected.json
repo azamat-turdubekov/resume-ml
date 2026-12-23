@@ -1,0 +1,32 @@
+{
+  "first_name": "Ерлан",
+  "last_name": "Ахметов",
+  "birth_date": "1991-03-12",
+  "country": "Қазақстан",
+  "city": "Алматы",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "Инженер",
+  "about": "Он жылдан бері құрылыста жұмыс істеймін.",
+  "skills": [
+    "AutoCAD"
+  ],
+  "languages": [
+    {
+      "language": "Орыс",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "«Құрылыс Тест» ЖШС",
+      "position": "Инженер",
+      "duties": "Құрылыс алаңын бақылаймын.\nМердігерлермен жұмыс істеймін."
+    }
+  ],
+  "no_experience": false
+}

@@ -2,6 +2,7 @@
 *
 !app.py
 !extract.py
+!tech.py
 !web
 !tessdata
 **/__pycache__

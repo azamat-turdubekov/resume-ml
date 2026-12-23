@@ -14,7 +14,8 @@
     "Terraform",
     "GitLab CI",
     "Prometheus",
-    "Linux"
+    "Linux",
+    "Grafana"
   ],
   "languages": [
     {

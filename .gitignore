@@ -1,5 +1,5 @@
 # Резюме людей не должны попасть в git: любые PDF и Word не попадают в репозиторий,
-# кроме выдуманных в test-set, test-hard и test-wide и образцов с сайтов в test-samples
+# кроме выдуманных в test-set, test-hard, test-wide, test-skills, test-it и образцов с сайтов в test-samples
 *.pdf
 *.doc
 *.docx
@@ -11,6 +11,10 @@
 /test-wide/*
 !/test-wide/0[1-9]-*
 !/test-wide/10-ru-en-freelancer.*
+/test-skills/*
+!/test-skills/0[1-6]-*
+/test-it/*
+!/test-it/0[1-8]-*
 /test-samples/*
 !/test-samples/0[1-5]-*
 !/test-samples/README.md

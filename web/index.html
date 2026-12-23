@@ -471,6 +471,9 @@ function go(n) { errors = {}; step = n; draw(); $("title").focus({preventScroll:
 
 /* ---------- файл ---------- */
 function apply(fields) {
+  // в навыки идут только технологии, остальное из этого раздела показываем подсказкой
+  const phrases = (fields.skill_phrases || []).join("; ");
+  if (phrases && !touched.has("skills")) { hints.skills = `В навыки попадают только технологии. В резюме ещё есть: ${phrases}`; if ($("w-skills")) redraw("skills"); }
   // то, что человек уже поправил, не трогаем
   for (const [k, v] of Object.entries(fields)) {
     if (touched.has(k) || !(k in S)) continue;

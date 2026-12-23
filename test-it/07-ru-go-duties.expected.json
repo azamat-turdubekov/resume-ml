@@ -1,0 +1,40 @@
+{
+  "first_name": "Тилек",
+  "last_name": "Осмонов",
+  "birth_date": "1991-03-12",
+  "country": "Кыргызстан",
+  "city": "Бишкек",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "Backend-разработчик",
+  "about": "Спокойно работаю в команде и довожу дела до конца.",
+  "skills": [
+    "Go",
+    "gRPC",
+    "PostgreSQL",
+    "Kafka",
+    "Redis",
+    "Elasticsearch",
+    "Kubernetes",
+    "PHP",
+    "Laravel"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "ОсОО «Маркет Тест»",
+      "position": "Backend-разработчик",
+      "duties": "Переписал каталог с PHP (Laravel) на Go.\nУскорил поиск товаров с помощью Elasticsearch и Redis.\nРазворачиваю сервисы в Kubernetes."
+    }
+  ],
+  "no_experience": false
+}

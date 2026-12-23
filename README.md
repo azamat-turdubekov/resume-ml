@@ -45,9 +45,12 @@ python app.py
 Для файлов .doc на компьютере нужен LibreOffice. В версии с `docker compose up` он уже есть.
 
 - `extract.py`: разбор одного резюме, `python extract.py файл.pdf`
+- `tech.py`: список технологий, которые попадают в навыки. Если какой-то не хватает, допишите её туда
 - `run_all.py`: прогон всех резюме из `test-set` и сверка с правильными ответами
 - `test-hard`: ещё девять выдуманных резюме с ловушками, например с чужим телефоном. Запуск: `python run_all.py --dir test-hard --out results/hard`
 - `test-wide`: десять выдуманных резюме разных профессий, длины и оформления. Запуск: `python run_all.py --dir test-wide --out results/wide`
+- `test-skills`: шесть выдуманных резюме с трудными разделами навыков: группы, уровни, длинные фразы. Запуск: `python run_all.py --dir test-skills --out results/skills`
+- `test-it`: восемь выдуманных IT-резюме. Запуск: `python run_all.py --dir test-it --out results/it`
 - `test-samples`: четыре образца резюме с сайтов, три из них в старом формате .doc, и одна вакансия, которую страница должна отклонить. Запуск: `python run_all.py --dir test-samples --out results/samples`
 - `app.py`, `web/`: страница и её списки
 - `tessdata/`: языковые файлы Tesseract для сканов на русском, казахском и кыргызском
@@ -56,4 +59,4 @@ python app.py
 
 ## Резюме в git не добавляем
 
-В `test-set`, `test-hard` и `test-wide` только выдуманные люди, в `test-samples` образцы с сайтов. Остальные PDF и Word, папка `results` и журналы закрыты в `.gitignore`, потому что в них личные данные.
+В `test-set`, `test-hard`, `test-wide`, `test-skills` и `test-it` только выдуманные люди, в `test-samples` образцы с сайтов. Остальные PDF и Word, папка `results` и журналы закрыты в `.gitignore`, потому что в них личные данные.

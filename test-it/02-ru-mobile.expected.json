@@ -1,0 +1,39 @@
+{
+  "first_name": "Руслан",
+  "last_name": "Ким",
+  "birth_date": "1991-03-12",
+  "country": "Кыргызстан",
+  "city": "Ош",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "Android-разработчик",
+  "about": "Делаю мобильные приложения шесть лет, хорошо знаю Android SDK.",
+  "skills": [
+    "Kotlin",
+    "Java",
+    "Android SDK",
+    "Jetpack Compose",
+    "Retrofit",
+    "Room",
+    "Firebase",
+    "Git"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "ОсОО «Мобайл Тест»",
+      "position": "Android-разработчик",
+      "duties": "Пишу приложение доставки на Kotlin, старые модули поддерживаю на Java.\nПеревёл экраны с XML-вёрстки на Jetpack Compose, подключил Retrofit и Room.\nНастроил уведомления через Firebase.\nВеду код в Git, провожу ревью."
+    }
+  ],
+  "no_experience": false
+}

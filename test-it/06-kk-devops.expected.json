@@ -1,0 +1,40 @@
+{
+  "first_name": "Арман",
+  "last_name": "Сейітов",
+  "birth_date": "1991-03-12",
+  "country": "Қазақстан",
+  "city": "Астана",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "DevOps инженер",
+  "about": "Жеті жылдан бері серверлермен жұмыс істеймін.",
+  "skills": [
+    "Linux",
+    "Docker",
+    "Kubernetes",
+    "Helm",
+    "Ansible",
+    "Terraform",
+    "GitLab CI",
+    "Prometheus",
+    "Grafana"
+  ],
+  "languages": [
+    {
+      "language": "Орыс",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "«Бұлт Тест» ЖШС",
+      "position": "DevOps инженер",
+      "duties": "GitLab CI арқылы жинауды автоматтандырдым.\nPrometheus пен Grafana көмегімен мониторинг орнаттым."
+    }
+  ],
+  "no_experience": false
+}

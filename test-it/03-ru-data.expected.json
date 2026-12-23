@@ -1,0 +1,41 @@
+{
+  "first_name": "Диана",
+  "last_name": "Ли",
+  "birth_date": "1991-03-12",
+  "country": "Кыргызстан",
+  "city": "Бишкек",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "Data Scientist",
+  "about": "Спокойно работаю в команде и довожу дела до конца.",
+  "skills": [
+    "Python",
+    "pandas",
+    "NumPy",
+    "scikit-learn",
+    "CatBoost",
+    "PyTorch",
+    "MLflow",
+    "Apache Airflow",
+    "ClickHouse",
+    "Docker"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "ОсОО «Скоринг Тест»",
+      "position": "Data Scientist",
+      "duties": "Построила модель скоринга на CatBoost.\nСобираю витрины данных в ClickHouse.\nУпаковываю модели в Docker."
+    }
+  ],
+  "no_experience": false
+}

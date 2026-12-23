@@ -1,0 +1,37 @@
+{
+  "first_name": "Игорь",
+  "last_name": "Пак",
+  "birth_date": "1991-03-12",
+  "country": "Кыргызстан",
+  "city": "Бишкек",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": "Веб-разработчик",
+  "about": "Спокойно работаю в команде и довожу дела до конца.",
+  "skills": [
+    "HTML5",
+    "CSS3",
+    "JavaScript",
+    "React",
+    "Redux",
+    "Figma"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "ОсОО «Веб Тест»",
+      "position": "Веб-разработчик",
+      "duties": "Верстаю страницы интернет-магазинов."
+    }
+  ],
+  "no_experience": false
+}

@@ -1,0 +1,42 @@
+{
+  "first_name": "Олег",
+  "last_name": "Цой",
+  "birth_date": "1991-03-12",
+  "country": "Кыргызстан",
+  "city": "Каракол",
+  "phone": "+996555000777",
+  "email": "test.person@example.com",
+  "title": ".NET разработчик",
+  "about": "Спокойно работаю в команде и довожу дела до конца.",
+  "skills": [
+    "C#",
+    ".NET",
+    "ASP.NET Core",
+    "MS SQL Server",
+    "Entity Framework",
+    "OOP",
+    "SOLID",
+    "REST API",
+    "HTML",
+    "CSS",
+    "RabbitMQ"
+  ],
+  "languages": [
+    {
+      "language": "Русский",
+      "level": "C1"
+    }
+  ],
+  "portfolio_links": [],
+  "experience": [
+    {
+      "start": "2018-05",
+      "end": null,
+      "current": true,
+      "company": "ОсОО «Софт Тест»",
+      "position": ".NET разработчик",
+      "duties": "Разрабатываю сервис биллинга, обмен сообщениями через RabbitMQ.\nОптимизировал запросы, отчёт строится в пять раз быстрее."
+    }
+  ],
+  "no_experience": false
+}

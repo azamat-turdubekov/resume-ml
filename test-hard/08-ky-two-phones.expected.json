@@ -8,10 +8,7 @@
   "email": "aziz.test@example.com",
   "title": "Айдоочу",
   "about": "Он эки жылдан бери жүк ташыйм, кырсыксыз айдайм.",
-  "skills": [
-    "B, C, E категориялары",
-    "унаа оңдоо"
-  ],
+  "skills": [],
   "languages": [
     {
       "language": "Кыргыз тили",

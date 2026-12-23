@@ -8,12 +8,7 @@
   "email": "viktor.melnik@example.com",
   "title": "сварщик",
   "about": null,
-  "skills": [
-    "ручная дуговая сварка",
-    "аргон",
-    "полуавтомат",
-    "чтение чертежей"
-  ],
+  "skills": [],
   "languages": [
     {
       "language": "Русский",
